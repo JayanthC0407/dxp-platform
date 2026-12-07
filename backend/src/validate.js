@@ -1,9 +1,17 @@
 // Publish-time checks (blueprint section 6): widget registry, props, actions, references, journey safety.
 const ACTIONS = ['navigate', 'back', 'startJourney', 'next', 'finish', 'cancelJourney', 'setState', 'refresh', 'openUrl', 'toast', 'logout', 'nativeRoute'];
 // CONTRACT-OBDX §7: the Demo Bank app's route table for obdx-1. Keep in step with the app.
-const NATIVE_ROUTES = ['/home', '/transfer', '/accounts', '/accounts/loans', '/accounts/term-deposits', '/cards/credit', '/bills'];
+const NATIVE_ROUTES = ['/home', '/transfer', '/accounts', '/accounts/loans', '/accounts/term-deposits', '/cards/credit', '/bills',
+  // One loan, by its opaque id: `"args": {"id": "{{args.id}}"}`.
+  '/accounts/loans/detail', '/accounts/loans/repay'];
 // CONTRACT-OBDX §6: data sources the app resolves (against OBDX). Keep in step with the app.
-const DATA_SOURCES = ['customer.profile', 'accounts.list', 'txn.history', 'cards.list', 'payees.list'];
+const DATA_SOURCES = ['customer.profile', 'accounts.list', 'txn.history', 'cards.list', 'payees.list',
+  // Loans: the list, its totals, and one loan by `params.id` (`l1` ...).
+  'loans.list', 'loans.summary', 'loan.detail',
+  // Loan Repayment journey: one loan's outstanding (`params.id`), and the accounts it may be paid from (`s1` ...).
+  'loan.outstanding', 'loan.repay.accounts'];
+// CONTRACT-OBDX §5: journey tasks the app runs (against OBDX), from the task catalog.
+const { TASKS } = require('./tasks');
 // CONTRACT-OBDX §2, §3: a minimum app version is a plain x.y.z.
 const VERSION = /^\d+\.\d+\.\d+$/;
 const URL_ALLOW =[/^https:\/\/([a-z0-9-]+\.)*bankone\.example(\/|$)/i, /^https:\/\/([a-z0-9-]+\.)*profinch\.com(\/|$)/i];
@@ -61,14 +69,31 @@ function checkJourney(json, refs) {
   for (const [name, s] of Object.entries(json.steps)) {
     if (!s.screen && !s.task) errors.push(`step "${name}": needs a screen or a task`);
     if (s.screen && !refs.screens.has(s.screen)) errors.push(`step "${name}": screen "${s.screen}" does not exist`);
-    for (const k of ['next', 'onSuccess', 'onError']) if (s[k] && !json.steps[s[k]]) errors.push(`step "${name}": ${k} target "${s[k]}" does not exist`);
+    for (const k of ['next', 'onSuccess', 'onError', 'onChallenge']) if (s[k] && !json.steps[s[k]]) errors.push(`step "${name}": ${k} target "${s[k]}" does not exist`);
     if (s.screen && !s.terminal && !s.next) errors.push(`step "${name}": non-terminal screen step needs "next"`);
     if (s.task && (!s.onSuccess || !s.onError)) errors.push(`step "${name}": task step needs onSuccess and onError`);
-    // Money-movement safety: a *.submit task must be entered from a screen step (the review) - never directly from another task.
-    if (s.task && /\.submit$/.test(s.task)) {
-      const into = Object.entries(json.steps).filter(([, x]) => x.next === name || x.onSuccess === name);
-      if (!into.length || into.some(([, x]) => !x.screen)) errors.push(`step "${name}": a submit task must be preceded by a review screen`);
+    if (s.task && !TASKS.includes(s.task)) errors.push(`step "${name}": task "${s.task}" is not one the app runs (${TASKS.join(', ')})`);
+    // `onChallenge`: where a task goes when OBDX asks for a step-up (an OTP). It must be a screen that leads back to a task.
+    if (s.onChallenge && json.steps[s.onChallenge] && !json.steps[s.onChallenge].screen) errors.push(`step "${name}": onChallenge target "${s.onChallenge}" must be a screen step (the OTP screen)`);
+  }
+  // Money-movement safety: every path from the start to a `<x>.submit` task must go through its `<x>.validate` task,
+  // because the app pays only what validate checked. A review screen is the bank's choice, not a rule.
+  for (const [name, s] of Object.entries(json.steps)) {
+    if (!s.task || !/\.submit$/.test(s.task)) continue;
+    const check = s.task.replace(/\.submit$/, '.validate');
+    const seen = new Set(), queue = [json.start];
+    let bypass = false;
+    while (queue.length && !bypass) {
+      const n = queue.shift();
+      const x = json.steps[n];
+      if (!x || seen.has(n)) continue;
+      if (n === name) { bypass = true; break; }
+      seen.add(n);
+      // Past a validate step, only its success edge counts as checked.
+      const edges = x.task === check ? ['onError', 'onChallenge'] : ['next', 'onSuccess', 'onError', 'onChallenge'];
+      for (const k of edges) if (x[k]) queue.push(x[k]);
     }
+    if (bypass) errors.push(`step "${name}": "${s.task}" can be reached without "${check}" first. Put a "${check}" step before it on every path (it checks the amount and account; only what it checked is paid)`);
   }
   return errors;
 }
@@ -81,4 +106,4 @@ function checkTheme(json) {
   return errors;
 }
 
-module.exports = { checkScreen, checkJourney, checkTheme, ACTIONS, NATIVE_ROUTES, DATA_SOURCES };
+module.exports = { checkScreen, checkJourney, checkTheme, ACTIONS, NATIVE_ROUTES, DATA_SOURCES, TASKS };

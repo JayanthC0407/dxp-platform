@@ -423,10 +423,13 @@
    "status": "active"
   },
   {
-   "type": "AppWidget",
-   "major": 1,
    "category": "App widgets",
    "events": [],
+   "status": "active",
+   "minRuntime": "1.0.0",
+   "version": "1.0.0",
+   "type": "AppWidget",
+   "major": 1,
    "props": {
     "name": {
      "type": "enum",
@@ -439,13 +442,16 @@
       "recent-account-transactions",
       "spend-summary",
       "quick-links",
-      "offers"
+      "offers",
+      "loan-list-summary",
+      "loan-list-accounts",
+      "loan-detail-banner",
+      "loan-detail-info",
+      "loan-detail-schedule",
+      "loan-transactions"
      ]
     }
-   },
-   "version": "1.0.0",
-   "minRuntime": "1.0.0",
-   "status": "active"
+   }
   },
   {
    "type": "Divider",
@@ -573,19 +579,13 @@
          "props": {
           "name": "quick-links"
          }
-        },
-        {
-         "type": "AppWidget",
-         "props": {
-          "name": "offers"
-         }
         }
        ]
       },
-      "version": 1
+      "version": 6
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.469Z"
     },
     "versions": [
      {
@@ -839,6 +839,111 @@
       },
       "publishedAt": "2026-11-20T06:52:45.660Z",
       "releaseNo": 1
+     },
+     {
+      "version": 6,
+      "json": {
+       "id": "home",
+       "title": "Home",
+       "layout": "full",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 0,
+         "gap": 16
+        },
+        "children": [
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "retail-accounts"
+          }
+         },
+         {
+          "type": "Banner",
+          "props": {
+           "title": "Personal loans made simple",
+           "text": "See your loans and what you can borrow.",
+           "tone": "promo",
+           "icon": "gift"
+          },
+          "on": {
+           "tap": {
+            "type": "nativeRoute",
+            "route": "/accounts/loans"
+           }
+          }
+         },
+         {
+          "type": "QuickActions",
+          "props": {
+           "items": [
+            {
+             "label": "Accounts",
+             "icon": "wallet",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/accounts"
+             }
+            },
+            {
+             "label": "Transfer",
+             "icon": "send",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/transfer"
+             }
+            },
+            {
+             "label": "Cards",
+             "icon": "card",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/cards/credit"
+             }
+            },
+            {
+             "label": "Offers",
+             "icon": "star",
+             "action": {
+              "type": "navigate",
+              "screen": "offers"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "recent-account-transactions"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "spend-summary"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-summary"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "quick-links"
+          }
+         }
+        ]
+       },
+       "version": 6
+      },
+      "publishedAt": "2026-12-04T05:24:44.095Z",
+      "releaseNo": 2
      }
     ]
    },
@@ -912,8 +1017,8 @@
       },
       "version": 1
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.469Z"
     },
     "versions": [
      {
@@ -1039,8 +1144,8 @@
       },
       "version": 1
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.469Z"
     },
     "versions": [
      {
@@ -1095,9 +1200,1123 @@
       "releaseNo": 1
      }
     ]
+   },
+   "loans": {
+    "id": "loans",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loans",
+       "title": "My loans",
+       "layout": "full",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 0,
+         "gap": 20
+        },
+        "children": [
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-list-summary"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-list-accounts"
+          }
+         },
+         {
+          "type": "Text",
+          "props": {
+           "text": "testing"
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.394Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loans",
+      "title": "My loans",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 20
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-list-summary"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-list-accounts"
+         }
+        },
+        {
+         "type": "Text",
+         "props": {
+          "text": "testing"
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.469Z"
+    }
+   },
+   "loan_detail": {
+    "id": "loan_detail",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_detail",
+       "title": "Loan details",
+       "layout": "full",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 0,
+         "gap": 16
+        },
+        "children": [
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-detail-banner"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-detail-info"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-detail-schedule"
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.394Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_detail",
+      "title": "Loan details",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 16
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-detail-banner"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-detail-info"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-detail-schedule"
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.469Z"
+    }
+   },
+   "loan_transactions": {
+    "id": "loan_transactions",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_transactions",
+       "title": "Loan transactions",
+       "layout": "full",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 0,
+         "gap": 12
+        },
+        "children": [
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-transactions"
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.394Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_transactions",
+      "title": "Loan transactions",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 12
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-transactions"
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.469Z"
+    }
+   },
+   "loan_repay_form": {
+    "id": "loan_repay_form",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_repay_form",
+       "title": "Repay loan",
+       "data": {
+        "loan": {
+         "source": "loan.detail",
+         "params": {
+          "id": "{{args.id}}"
+         }
+        },
+        "outstanding": {
+         "source": "loan.outstanding",
+         "params": {
+          "id": "{{args.id}}"
+         }
+        },
+        "accounts": {
+         "source": "loan.repay.accounts"
+        }
+       },
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 16,
+         "gap": 16,
+         "scroll": true
+        },
+        "children": [
+         {
+          "type": "BalanceCard",
+          "props": {
+           "title": "Outstanding balance",
+           "amount": "{{outstanding.outstanding}}",
+           "currency": "{{outstanding.currency}}",
+           "subtitle": "{{loan.name}} · {{loan.number}}"
+          }
+         },
+         {
+          "type": "AmountField",
+          "props": {
+           "label": "Repayment amount",
+           "field": "amount",
+           "currency": "{{outstanding.currency}}"
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Pay the full outstanding",
+           "variant": "text"
+          },
+          "on": {
+           "tap": {
+            "type": "setState",
+            "key": "amount",
+            "value": "{{outstanding.outstanding}}"
+           }
+          }
+         },
+         {
+          "type": "SelectList",
+          "props": {
+           "label": "Pay from",
+           "field": "from",
+           "labelKey": "name",
+           "subtitleKey": "subtitle",
+           "valueKey": "id"
+          },
+          "bind": {
+           "items": "accounts"
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Review repayment",
+           "variant": "primary"
+          },
+          "on": {
+           "tap": {
+            "type": "next"
+           }
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.395Z",
+      "releaseNo": 3
+     },
+     {
+      "version": 2,
+      "json": {
+       "id": "loan_repay_form",
+       "title": "Repay loan",
+       "data": {
+        "loan": {
+         "source": "loan.detail",
+         "params": {
+          "id": "{{args.id}}"
+         }
+        },
+        "outstanding": {
+         "source": "loan.outstanding",
+         "params": {
+          "id": "{{args.id}}"
+         }
+        },
+        "accounts": {
+         "source": "loan.repay.accounts"
+        }
+       },
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 16,
+         "gap": 16,
+         "scroll": true
+        },
+        "children": [
+         {
+          "type": "BalanceCard",
+          "props": {
+           "title": "Outstanding balance",
+           "amount": "{{outstanding.outstanding}}",
+           "currency": "{{outstanding.currency}}",
+           "subtitle": "{{loan.name}} · {{loan.number}}"
+          }
+         },
+         {
+          "type": "AmountField",
+          "props": {
+           "label": "Repayment amount",
+           "field": "amount",
+           "currency": "{{outstanding.currency}}"
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Pay the full outstanding",
+           "variant": "text"
+          },
+          "on": {
+           "tap": {
+            "type": "setState",
+            "key": "amount",
+            "value": "{{outstanding.outstanding}}"
+           }
+          }
+         },
+         {
+          "type": "SelectList",
+          "props": {
+           "label": "Pay from",
+           "field": "from",
+           "labelKey": "name",
+           "subtitleKey": "subtitle",
+           "valueKey": "id"
+          },
+          "bind": {
+           "items": "accounts"
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Confirm & Pay",
+           "variant": "primary"
+          },
+          "on": {
+           "tap": {
+            "type": "next"
+           }
+          }
+         }
+        ]
+       },
+       "version": 2
+      },
+      "publishedAt": "2026-12-07T06:23:40.122Z",
+      "releaseNo": 6
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_repay_form",
+      "title": "Repay loan",
+      "data": {
+       "loan": {
+        "source": "loan.detail",
+        "params": {
+         "id": "{{args.id}}"
+        }
+       },
+       "outstanding": {
+        "source": "loan.outstanding",
+        "params": {
+         "id": "{{args.id}}"
+        }
+       },
+       "accounts": {
+        "source": "loan.repay.accounts"
+       }
+      },
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "BalanceCard",
+         "props": {
+          "title": "Outstanding balance",
+          "amount": "{{outstanding.outstanding}}",
+          "currency": "{{outstanding.currency}}",
+          "subtitle": "{{loan.name}} · {{loan.number}}"
+         }
+        },
+        {
+         "type": "AmountField",
+         "props": {
+          "label": "Repayment amount",
+          "field": "amount",
+          "currency": "{{outstanding.currency}}"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Pay the full outstanding",
+          "variant": "text"
+         },
+         "on": {
+          "tap": {
+           "type": "setState",
+           "key": "amount",
+           "value": "{{outstanding.outstanding}}"
+          }
+         }
+        },
+        {
+         "type": "SelectList",
+         "props": {
+          "label": "Pay from",
+          "field": "from",
+          "labelKey": "name",
+          "subtitleKey": "subtitle",
+          "valueKey": "id"
+         },
+         "bind": {
+          "items": "accounts"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Review repayment",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "maker",
+     "updatedAt": "2026-12-07T06:47:23.040Z"
+    }
+   },
+   "loan_repay_review": {
+    "id": "loan_repay_review",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_repay_review",
+       "title": "Review repayment",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 16,
+         "gap": 16,
+         "scroll": true
+        },
+        "children": [
+         {
+          "type": "Text",
+          "props": {
+           "text": "{{state.amountDisplay}}",
+           "style": "headline",
+           "align": "center"
+          }
+         },
+         {
+          "type": "ReviewSummary",
+          "props": {
+           "rows": [
+            {
+             "label": "From",
+             "value": "{{state.fromLabel}}"
+            },
+            {
+             "label": "To",
+             "value": "{{state.loanName}} · {{state.loanNumber}}"
+            },
+            {
+             "label": "Amount",
+             "value": "{{state.amountDisplay}}"
+            }
+           ]
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Confirm & pay",
+           "variant": "primary",
+           "icon": "lock"
+          },
+          "on": {
+           "tap": {
+            "type": "next"
+           }
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Change details",
+           "variant": "secondary"
+          },
+          "on": {
+           "tap": {
+            "type": "back"
+           }
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.395Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_repay_review",
+      "title": "Review repayment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "{{state.amountDisplay}}",
+          "style": "headline",
+          "align": "center"
+         }
+        },
+        {
+         "type": "ReviewSummary",
+         "props": {
+          "rows": [
+           {
+            "label": "From",
+            "value": "{{state.fromLabel}}"
+           },
+           {
+            "label": "To",
+            "value": "{{state.loanName}} · {{state.loanNumber}}"
+           },
+           {
+            "label": "Amount",
+            "value": "{{state.amountDisplay}}"
+           }
+          ]
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Confirm & pay",
+          "variant": "primary",
+          "icon": "lock"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Change details",
+          "variant": "secondary"
+         },
+         "on": {
+          "tap": {
+           "type": "back"
+          }
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
+    }
+   },
+   "loan_repay_otp": {
+    "id": "loan_repay_otp",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_repay_otp",
+       "title": "Verify payment",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 16,
+         "gap": 16,
+         "scroll": true
+        },
+        "children": [
+         {
+          "type": "Text",
+          "props": {
+           "text": "Enter the one-time password sent to you to complete this payment.",
+           "style": "body"
+          }
+         },
+         {
+          "type": "OtpInput",
+          "props": {
+           "field": "otp",
+           "length": 6
+          }
+         },
+         {
+          "type": "Text",
+          "props": {
+           "text": "{{state.otpHint}}",
+           "style": "muted"
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Verify & pay",
+           "variant": "primary",
+           "icon": "lock"
+          },
+          "on": {
+           "tap": {
+            "type": "next"
+           }
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.395Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_repay_otp",
+      "title": "Verify payment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "Enter the one-time password sent to you to complete this payment.",
+          "style": "body"
+         }
+        },
+        {
+         "type": "OtpInput",
+         "props": {
+          "field": "otp",
+          "length": 6
+         }
+        },
+        {
+         "type": "Text",
+         "props": {
+          "text": "{{state.otpHint}}",
+          "style": "muted"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Verify & pay",
+          "variant": "primary",
+          "icon": "lock"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
+    }
+   },
+   "loan_repay_result": {
+    "id": "loan_repay_result",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_repay_result",
+       "title": "Repayment",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 16,
+         "gap": 16,
+         "scroll": true
+        },
+        "children": [
+         {
+          "type": "ResultPanel",
+          "props": {
+           "status": "success",
+           "title": "Payment successful",
+           "message": "Your repayment of {{state.paidDisplay}} has been submitted."
+          }
+         },
+         {
+          "type": "ReviewSummary",
+          "props": {
+           "rows": [
+            {
+             "label": "Reference",
+             "value": "{{state.reference}}"
+            },
+            {
+             "label": "From",
+             "value": "{{state.fromLabel}}"
+            },
+            {
+             "label": "To",
+             "value": "{{state.loanName}} · {{state.loanNumber}}"
+            }
+           ]
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Done",
+           "variant": "primary"
+          },
+          "on": {
+           "tap": {
+            "type": "finish"
+           }
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.395Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_repay_result",
+      "title": "Repayment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "ResultPanel",
+         "props": {
+          "status": "success",
+          "title": "Payment successful",
+          "message": "Your repayment of {{state.paidDisplay}} has been submitted."
+         }
+        },
+        {
+         "type": "ReviewSummary",
+         "props": {
+          "rows": [
+           {
+            "label": "Reference",
+            "value": "{{state.reference}}"
+           },
+           {
+            "label": "From",
+            "value": "{{state.fromLabel}}"
+           },
+           {
+            "label": "To",
+            "value": "{{state.loanName}} · {{state.loanNumber}}"
+           }
+          ]
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Done",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "finish"
+          }
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
+    }
+   },
+   "loan_repay_failed": {
+    "id": "loan_repay_failed",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_repay_failed",
+       "title": "Repayment",
+       "data": {},
+       "root": {
+        "type": "Column",
+        "props": {
+         "padding": 16,
+         "gap": 16,
+         "scroll": true
+        },
+        "children": [
+         {
+          "type": "ResultPanel",
+          "props": {
+           "status": "failure",
+           "title": "Payment not completed",
+           "message": "{{state.errorMessage}}"
+          }
+         },
+         {
+          "type": "Button",
+          "props": {
+           "label": "Done",
+           "variant": "primary"
+          },
+          "on": {
+           "tap": {
+            "type": "finish"
+           }
+          }
+         }
+        ]
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.395Z",
+      "releaseNo": 3
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_repay_failed",
+      "title": "Repayment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "ResultPanel",
+         "props": {
+          "status": "failure",
+          "title": "Payment not completed",
+          "message": "{{state.errorMessage}}"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Done",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "finish"
+          }
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
+    }
    }
   },
-  "journey": {},
+  "journey": {
+   "loan_repay": {
+    "id": "loan_repay",
+    "versions": [
+     {
+      "version": 1,
+      "json": {
+       "id": "loan_repay",
+       "title": "Repay loan",
+       "start": "form",
+       "steps": {
+        "form": {
+         "screen": "loan_repay_form",
+         "next": "validate"
+        },
+        "validate": {
+         "task": "loan.repay.validate",
+         "onSuccess": "review",
+         "onError": "form"
+        },
+        "review": {
+         "screen": "loan_repay_review",
+         "next": "submit"
+        },
+        "submit": {
+         "task": "loan.repay.submit",
+         "onSuccess": "done",
+         "onChallenge": "otp",
+         "onError": "failed"
+        },
+        "otp": {
+         "screen": "loan_repay_otp",
+         "next": "verify"
+        },
+        "verify": {
+         "task": "loan.repay.submit",
+         "onSuccess": "done",
+         "onChallenge": "otp",
+         "onError": "failed"
+        },
+        "done": {
+         "screen": "loan_repay_result",
+         "terminal": true
+        },
+        "failed": {
+         "screen": "loan_repay_failed",
+         "terminal": true
+        }
+       },
+       "version": 1
+      },
+      "publishedAt": "2026-12-04T07:19:42.395Z",
+      "releaseNo": 3
+     },
+     {
+      "version": 2,
+      "json": {
+       "id": "loan_repay",
+       "title": "Repay loan",
+       "start": "form",
+       "steps": {
+        "form": {
+         "screen": "loan_repay_form",
+         "next": "validate"
+        },
+        "validate": {
+         "task": "loan.repay.validate",
+         "onError": "form",
+         "onSuccess": "otp"
+        },
+        "otp": {
+         "screen": "loan_repay_otp",
+         "next": "verify"
+        },
+        "verify": {
+         "task": "loan.repay.submit",
+         "onSuccess": "done",
+         "onChallenge": "otp",
+         "onError": "failed"
+        },
+        "done": {
+         "screen": "loan_repay_result",
+         "terminal": true
+        },
+        "failed": {
+         "screen": "loan_repay_failed",
+         "terminal": true
+        }
+       },
+       "version": 2
+      },
+      "publishedAt": "2026-12-07T06:15:41.664Z",
+      "releaseNo": 5
+     }
+    ],
+    "draft": {
+     "json": {
+      "id": "loan_repay",
+      "title": "Repay loan",
+      "start": "form",
+      "steps": {
+       "form": {
+        "screen": "loan_repay_form",
+        "next": "validate"
+       },
+       "validate": {
+        "task": "loan.repay.validate",
+        "onError": "form",
+        "onSuccess": "otp"
+       },
+       "otp": {
+        "screen": "loan_repay_otp",
+        "next": "verify"
+       },
+       "verify": {
+        "task": "loan.repay.submit",
+        "onSuccess": "done",
+        "onChallenge": "otp",
+        "onError": "failed"
+       },
+       "done": {
+        "screen": "loan_repay_result",
+        "terminal": true
+       },
+       "failed": {
+        "screen": "loan_repay_failed",
+        "terminal": true
+       }
+      },
+      "version": 2
+     },
+     "updatedBy": "maker",
+     "updatedAt": "2026-12-07T10:47:25.950Z"
+    }
+   }
+  },
   "theme": {
    "default": {
     "id": "default",
@@ -1106,22 +2325,22 @@
       "id": "default",
       "brandName": "Demo Bank",
       "colors": {
-       "primary": "#0B6E69",
+       "primary": "#00E1FF",
        "onPrimary": "#FFFFFF",
        "secondary": "#1B1B1B",
        "background": "#F3F6F6",
        "surface": "#FFFFFF",
        "onSurface": "#1B1B1B",
-       "muted": "#6B6B6B",
+       "muted": "#595959",
        "success": "#1E8E3E",
        "danger": "#C62828"
       },
-      "radius": 14,
+      "radius": 20,
       "fontFamily": "Roboto",
-      "version": 1
+      "version": 2
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
     },
     "versions": [
      {
@@ -1146,6 +2365,29 @@
       },
       "publishedAt": "2026-11-20T06:52:45.660Z",
       "releaseNo": 1
+     },
+     {
+      "version": 2,
+      "json": {
+       "id": "default",
+       "brandName": "Demo Bank",
+       "colors": {
+        "primary": "#00E1FF",
+        "onPrimary": "#FFFFFF",
+        "secondary": "#1B1B1B",
+        "background": "#F3F6F6",
+        "surface": "#FFFFFF",
+        "onSurface": "#1B1B1B",
+        "muted": "#595959",
+        "success": "#1E8E3E",
+        "danger": "#C62828"
+       },
+       "radius": 20,
+       "fontFamily": "Roboto",
+       "version": 2
+      },
+      "publishedAt": "2026-12-04T10:16:11.365Z",
+      "releaseNo": 4
      }
     ]
    },
@@ -1170,8 +2412,8 @@
       "fontFamily": "Roboto",
       "version": 1
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
     },
     "versions": [
      {
@@ -1220,8 +2462,8 @@
       "fontFamily": "Roboto",
       "version": 1
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
     },
     "versions": [
      {
@@ -1289,8 +2531,8 @@
       },
       "version": 1
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "checker",
+     "updatedAt": "2026-12-07T06:33:05.470Z"
     },
     "versions": [
      {
@@ -1742,20 +2984,1019 @@
    "approvedBy": "system",
    "submittedAt": "2026-11-20T06:52:45.660Z",
    "publishedAt": "2026-11-20T06:52:45.660Z"
+  },
+  {
+   "no": 2,
+   "status": "PUBLISHED",
+   "note": "",
+   "audience": "ALL",
+   "changes": [
+    {
+     "kind": "screen",
+     "id": "home",
+     "json": {
+      "id": "home",
+      "title": "Home",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 16
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "retail-accounts"
+         }
+        },
+        {
+         "type": "Banner",
+         "props": {
+          "title": "Personal loans made simple",
+          "text": "See your loans and what you can borrow.",
+          "tone": "promo",
+          "icon": "gift"
+         },
+         "on": {
+          "tap": {
+           "type": "nativeRoute",
+           "route": "/accounts/loans"
+          }
+         }
+        },
+        {
+         "type": "QuickActions",
+         "props": {
+          "items": [
+           {
+            "label": "Accounts",
+            "icon": "wallet",
+            "action": {
+             "type": "nativeRoute",
+             "route": "/accounts"
+            }
+           },
+           {
+            "label": "Transfer",
+            "icon": "send",
+            "action": {
+             "type": "nativeRoute",
+             "route": "/transfer"
+            }
+           },
+           {
+            "label": "Cards",
+            "icon": "card",
+            "action": {
+             "type": "nativeRoute",
+             "route": "/cards/credit"
+            }
+           },
+           {
+            "label": "Offers",
+            "icon": "star",
+            "action": {
+             "type": "navigate",
+             "screen": "offers"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "recent-account-transactions"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "spend-summary"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-summary"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "quick-links"
+         }
+        }
+       ]
+      },
+      "version": 1
+     },
+     "by": "maker"
+    }
+   ],
+   "submittedBy": "maker",
+   "submittedAt": "2026-12-04T05:22:38.251Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1
+    },
+    "journey": {},
+    "theme": {
+     "default": 1,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 9,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-04T05:24:44.095Z"
+  },
+  {
+   "no": 3,
+   "status": "PUBLISHED",
+   "note": "",
+   "audience": "ALL",
+   "changes": [
+    {
+     "kind": "screen",
+     "id": "loans",
+     "json": {
+      "id": "loans",
+      "title": "My loans",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 20
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-list-summary"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-list-accounts"
+         }
+        },
+        {
+         "type": "Text",
+         "props": {
+          "text": "testing"
+         }
+        }
+       ]
+      }
+     },
+     "by": "maker"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_detail",
+     "json": {
+      "id": "loan_detail",
+      "title": "Loan details",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 16
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-detail-banner"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-detail-info"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-detail-schedule"
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_transactions",
+     "json": {
+      "id": "loan_transactions",
+      "title": "Loan transactions",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 0,
+        "gap": 12
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-transactions"
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_repay_form",
+     "json": {
+      "id": "loan_repay_form",
+      "title": "Repay loan",
+      "data": {
+       "loan": {
+        "source": "loan.detail",
+        "params": {
+         "id": "{{args.id}}"
+        }
+       },
+       "outstanding": {
+        "source": "loan.outstanding",
+        "params": {
+         "id": "{{args.id}}"
+        }
+       },
+       "accounts": {
+        "source": "loan.repay.accounts"
+       }
+      },
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "BalanceCard",
+         "props": {
+          "title": "Outstanding balance",
+          "amount": "{{outstanding.outstanding}}",
+          "currency": "{{outstanding.currency}}",
+          "subtitle": "{{loan.name}} · {{loan.number}}"
+         }
+        },
+        {
+         "type": "AmountField",
+         "props": {
+          "label": "Repayment amount",
+          "field": "amount",
+          "currency": "{{outstanding.currency}}"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Pay the full outstanding",
+          "variant": "text"
+         },
+         "on": {
+          "tap": {
+           "type": "setState",
+           "key": "amount",
+           "value": "{{outstanding.outstanding}}"
+          }
+         }
+        },
+        {
+         "type": "SelectList",
+         "props": {
+          "label": "Pay from",
+          "field": "from",
+          "labelKey": "name",
+          "subtitleKey": "subtitle",
+          "valueKey": "id"
+         },
+         "bind": {
+          "items": "accounts"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Review repayment",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_repay_review",
+     "json": {
+      "id": "loan_repay_review",
+      "title": "Review repayment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "{{state.amountDisplay}}",
+          "style": "headline",
+          "align": "center"
+         }
+        },
+        {
+         "type": "ReviewSummary",
+         "props": {
+          "rows": [
+           {
+            "label": "From",
+            "value": "{{state.fromLabel}}"
+           },
+           {
+            "label": "To",
+            "value": "{{state.loanName}} · {{state.loanNumber}}"
+           },
+           {
+            "label": "Amount",
+            "value": "{{state.amountDisplay}}"
+           }
+          ]
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Confirm & pay",
+          "variant": "primary",
+          "icon": "lock"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Change details",
+          "variant": "secondary"
+         },
+         "on": {
+          "tap": {
+           "type": "back"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_repay_otp",
+     "json": {
+      "id": "loan_repay_otp",
+      "title": "Verify payment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "Text",
+         "props": {
+          "text": "Enter the one-time password sent to you to complete this payment.",
+          "style": "body"
+         }
+        },
+        {
+         "type": "OtpInput",
+         "props": {
+          "field": "otp",
+          "length": 6
+         }
+        },
+        {
+         "type": "Text",
+         "props": {
+          "text": "{{state.otpHint}}",
+          "style": "muted"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Verify & pay",
+          "variant": "primary",
+          "icon": "lock"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_repay_result",
+     "json": {
+      "id": "loan_repay_result",
+      "title": "Repayment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "ResultPanel",
+         "props": {
+          "status": "success",
+          "title": "Payment successful",
+          "message": "Your repayment of {{state.paidDisplay}} has been submitted."
+         }
+        },
+        {
+         "type": "ReviewSummary",
+         "props": {
+          "rows": [
+           {
+            "label": "Reference",
+            "value": "{{state.reference}}"
+           },
+           {
+            "label": "From",
+            "value": "{{state.fromLabel}}"
+           },
+           {
+            "label": "To",
+            "value": "{{state.loanName}} · {{state.loanNumber}}"
+           }
+          ]
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Done",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "finish"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "screen",
+     "id": "loan_repay_failed",
+     "json": {
+      "id": "loan_repay_failed",
+      "title": "Repayment",
+      "data": {},
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "ResultPanel",
+         "props": {
+          "status": "failure",
+          "title": "Payment not completed",
+          "message": "{{state.errorMessage}}"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Done",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "finish"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "by": "admin"
+    },
+    {
+     "kind": "journey",
+     "id": "loan_repay",
+     "json": {
+      "id": "loan_repay",
+      "title": "Repay loan",
+      "start": "form",
+      "steps": {
+       "form": {
+        "screen": "loan_repay_form",
+        "next": "validate"
+       },
+       "validate": {
+        "task": "loan.repay.validate",
+        "onSuccess": "review",
+        "onError": "form"
+       },
+       "review": {
+        "screen": "loan_repay_review",
+        "next": "submit"
+       },
+       "submit": {
+        "task": "loan.repay.submit",
+        "onSuccess": "done",
+        "onChallenge": "otp",
+        "onError": "failed"
+       },
+       "otp": {
+        "screen": "loan_repay_otp",
+        "next": "verify"
+       },
+       "verify": {
+        "task": "loan.repay.submit",
+        "onSuccess": "done",
+        "onChallenge": "otp",
+        "onError": "failed"
+       },
+       "done": {
+        "screen": "loan_repay_result",
+        "terminal": true
+       },
+       "failed": {
+        "screen": "loan_repay_failed",
+        "terminal": true
+       }
+      }
+     },
+     "by": "admin"
+    }
+   ],
+   "submittedBy": "maker",
+   "submittedAt": "2026-12-04T07:19:12.256Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1,
+     "loans": 1,
+     "loan_detail": 1,
+     "loan_transactions": 1,
+     "loan_repay_form": 1,
+     "loan_repay_review": 1,
+     "loan_repay_otp": 1,
+     "loan_repay_result": 1,
+     "loan_repay_failed": 1
+    },
+    "journey": {
+     "loan_repay": 1
+    },
+    "theme": {
+     "default": 1,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 10,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-04T07:19:42.395Z"
+  },
+  {
+   "no": 4,
+   "status": "PUBLISHED",
+   "note": "",
+   "audience": "ALL",
+   "changes": [
+    {
+     "kind": "theme",
+     "id": "default",
+     "json": {
+      "id": "default",
+      "brandName": "Demo Bank",
+      "colors": {
+       "primary": "#00E1FF",
+       "onPrimary": "#FFFFFF",
+       "secondary": "#1B1B1B",
+       "background": "#F3F6F6",
+       "surface": "#FFFFFF",
+       "onSurface": "#1B1B1B",
+       "muted": "#595959",
+       "success": "#1E8E3E",
+       "danger": "#C62828"
+      },
+      "radius": 20,
+      "fontFamily": "Roboto",
+      "version": 1
+     },
+     "by": "maker"
+    }
+   ],
+   "submittedBy": "maker",
+   "submittedAt": "2026-12-04T10:15:50.072Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1,
+     "loans": 1,
+     "loan_detail": 1,
+     "loan_transactions": 1,
+     "loan_repay_form": 1,
+     "loan_repay_review": 1,
+     "loan_repay_otp": 1,
+     "loan_repay_result": 1,
+     "loan_repay_failed": 1
+    },
+    "journey": {
+     "loan_repay": 1
+    },
+    "theme": {
+     "default": 2,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 11,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-04T10:16:11.365Z"
+  },
+  {
+   "no": 5,
+   "status": "PUBLISHED",
+   "note": "",
+   "audience": "ALL",
+   "changes": [
+    {
+     "kind": "journey",
+     "id": "loan_repay",
+     "json": {
+      "id": "loan_repay",
+      "title": "Repay loan",
+      "start": "form",
+      "steps": {
+       "form": {
+        "screen": "loan_repay_form",
+        "next": "validate"
+       },
+       "validate": {
+        "task": "loan.repay.validate",
+        "onError": "form",
+        "onSuccess": "otp"
+       },
+       "otp": {
+        "screen": "loan_repay_otp",
+        "next": "verify"
+       },
+       "verify": {
+        "task": "loan.repay.submit",
+        "onSuccess": "done",
+        "onChallenge": "otp",
+        "onError": "failed"
+       },
+       "done": {
+        "screen": "loan_repay_result",
+        "terminal": true
+       },
+       "failed": {
+        "screen": "loan_repay_failed",
+        "terminal": true
+       }
+      },
+      "version": 1
+     },
+     "by": "maker"
+    }
+   ],
+   "submittedBy": "maker",
+   "submittedAt": "2026-12-07T06:15:21.182Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1,
+     "loans": 1,
+     "loan_detail": 1,
+     "loan_transactions": 1,
+     "loan_repay_form": 1,
+     "loan_repay_review": 1,
+     "loan_repay_otp": 1,
+     "loan_repay_result": 1,
+     "loan_repay_failed": 1
+    },
+    "journey": {
+     "loan_repay": 2
+    },
+    "theme": {
+     "default": 2,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 12,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-07T06:15:41.665Z"
+  },
+  {
+   "no": 6,
+   "status": "PUBLISHED",
+   "note": "",
+   "audience": "ALL",
+   "changes": [
+    {
+     "kind": "screen",
+     "id": "loan_repay_form",
+     "json": {
+      "id": "loan_repay_form",
+      "title": "Repay loan",
+      "data": {
+       "loan": {
+        "source": "loan.detail",
+        "params": {
+         "id": "{{args.id}}"
+        }
+       },
+       "outstanding": {
+        "source": "loan.outstanding",
+        "params": {
+         "id": "{{args.id}}"
+        }
+       },
+       "accounts": {
+        "source": "loan.repay.accounts"
+       }
+      },
+      "root": {
+       "type": "Column",
+       "props": {
+        "padding": 16,
+        "gap": 16,
+        "scroll": true
+       },
+       "children": [
+        {
+         "type": "BalanceCard",
+         "props": {
+          "title": "Outstanding balance",
+          "amount": "{{outstanding.outstanding}}",
+          "currency": "{{outstanding.currency}}",
+          "subtitle": "{{loan.name}} · {{loan.number}}"
+         }
+        },
+        {
+         "type": "AmountField",
+         "props": {
+          "label": "Repayment amount",
+          "field": "amount",
+          "currency": "{{outstanding.currency}}"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Pay the full outstanding",
+          "variant": "text"
+         },
+         "on": {
+          "tap": {
+           "type": "setState",
+           "key": "amount",
+           "value": "{{outstanding.outstanding}}"
+          }
+         }
+        },
+        {
+         "type": "SelectList",
+         "props": {
+          "label": "Pay from",
+          "field": "from",
+          "labelKey": "name",
+          "subtitleKey": "subtitle",
+          "valueKey": "id"
+         },
+         "bind": {
+          "items": "accounts"
+         }
+        },
+        {
+         "type": "Button",
+         "props": {
+          "label": "Confirm & Pay",
+          "variant": "primary"
+         },
+         "on": {
+          "tap": {
+           "type": "next"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "by": "maker"
+    }
+   ],
+   "submittedBy": "maker",
+   "submittedAt": "2026-12-07T06:23:23.028Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1,
+     "loans": 1,
+     "loan_detail": 1,
+     "loan_transactions": 1,
+     "loan_repay_form": 2,
+     "loan_repay_review": 1,
+     "loan_repay_otp": 1,
+     "loan_repay_result": 1,
+     "loan_repay_failed": 1
+    },
+    "journey": {
+     "loan_repay": 2
+    },
+    "theme": {
+     "default": 2,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 13,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-07T06:23:40.122Z"
+  },
+  {
+   "no": 7,
+   "status": "PUBLISHED",
+   "note": "Rollback to release 3",
+   "changes": [],
+   "rollbackOf": 3,
+   "submittedBy": "checker",
+   "submittedAt": "2026-12-07T06:24:35.041Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1,
+     "loans": 1,
+     "loan_detail": 1,
+     "loan_transactions": 1,
+     "loan_repay_form": 1,
+     "loan_repay_review": 1,
+     "loan_repay_otp": 1,
+     "loan_repay_result": 1,
+     "loan_repay_failed": 1
+    },
+    "journey": {
+     "loan_repay": 1
+    },
+    "theme": {
+     "default": 1,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 14,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-07T06:24:35.041Z"
+  },
+  {
+   "no": 8,
+   "status": "PUBLISHED",
+   "note": "Rollback to release 5",
+   "changes": [],
+   "rollbackOf": 5,
+   "submittedBy": "checker",
+   "submittedAt": "2026-12-07T06:33:05.468Z",
+   "snapshot": {
+    "screen": {
+     "home": 6,
+     "offers": 1,
+     "my_money": 1,
+     "loans": 1,
+     "loan_detail": 1,
+     "loan_transactions": 1,
+     "loan_repay_form": 1,
+     "loan_repay_review": 1,
+     "loan_repay_otp": 1,
+     "loan_repay_result": 1,
+     "loan_repay_failed": 1
+    },
+    "journey": {
+     "loan_repay": 2
+    },
+    "theme": {
+     "default": 2,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 15,
+   "approvedBy": "checker",
+   "publishedAt": "2026-12-07T06:33:05.468Z"
   }
  ],
  "active": {
   "releaseNo": 8,
-  "configVersion": 8,
+  "configVersion": 15,
   "snapshot": {
    "screen": {
-    "home": 8,
+    "home": 6,
     "offers": 1,
-    "my_money": 1
+    "my_money": 1,
+    "loans": 1,
+    "loan_detail": 1,
+    "loan_transactions": 1,
+    "loan_repay_form": 1,
+    "loan_repay_review": 1,
+    "loan_repay_otp": 1,
+    "loan_repay_result": 1,
+    "loan_repay_failed": 1
    },
-   "journey": {},
+   "journey": {
+    "loan_repay": 2
+   },
    "theme": {
-    "default": 1,
+    "default": 2,
     "premier": 1,
     "youth": 1
    },
@@ -1766,8 +4007,2986 @@
  },
  "journeyInstances": {},
  "transactions": [],
- "events": [],
- "sessions": [],
- "audit": [],
- "seq": 0
+ "events": [
+  {
+   "eventId": "EV-4D7159D5FD",
+   "seq": 1,
+   "ts": "2026-12-04T05:38:09.644Z",
+   "configVersion": 9,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-BEED5CFFFC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-D8EBC70B43",
+   "seq": 2,
+   "ts": "2026-12-04T06:53:46.739Z",
+   "configVersion": 9,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B9B0A151C8",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-CF00C71AE2",
+   "seq": 3,
+   "ts": "2026-12-04T06:58:17.492Z",
+   "configVersion": 9,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B9B0A151C8",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-C022A09945",
+   "seq": 4,
+   "ts": "2026-12-04T06:58:38.981Z",
+   "configVersion": 9,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-EF4BC71104",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-E1D20A4946",
+   "seq": 5,
+   "ts": "2026-12-04T07:19:43.197Z",
+   "configVersion": 10,
+   "type": "CONFIG_APPLIED",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-EF4BC71104",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "configVersion": 10
+   },
+   "clientConfigVersion": 10
+  },
+  {
+   "eventId": "EV-9462C52740",
+   "seq": 6,
+   "ts": "2026-12-04T07:20:33.987Z",
+   "configVersion": 10,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-EF4BC71104",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-C657B7D9F2",
+   "seq": 7,
+   "ts": "2026-12-04T07:21:02.342Z",
+   "configVersion": 10,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-F67A4C86D1",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-D231A36584",
+   "seq": 8,
+   "ts": "2026-12-04T07:22:02.071Z",
+   "configVersion": 10,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-F67A4C86D1",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-E80C06435B",
+   "seq": 9,
+   "ts": "2026-12-04T07:22:20.469Z",
+   "configVersion": 10,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-7725BBC597",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-4AC01AEFC6",
+   "seq": 10,
+   "ts": "2026-12-04T07:25:20.537Z",
+   "configVersion": 10,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-7725BBC597",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-CE01737B01",
+   "seq": 11,
+   "ts": "2026-12-04T07:25:36.168Z",
+   "configVersion": 10,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_d4619ca04321e84c9a780ff47c2ace62a7218ee8b9fc8fac55d7c4d4fd60c5a8",
+   "sessionId": "S-361C3267A4",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-9319875E51",
+   "seq": 12,
+   "ts": "2026-12-04T10:16:11.916Z",
+   "configVersion": 11,
+   "type": "CONFIG_APPLIED",
+   "customerId": "u_d4619ca04321e84c9a780ff47c2ace62a7218ee8b9fc8fac55d7c4d4fd60c5a8",
+   "sessionId": "S-361C3267A4",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "configVersion": 11
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-E8B83CABD4",
+   "seq": 13,
+   "ts": "2026-12-04T10:17:07.580Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_d4619ca04321e84c9a780ff47c2ace62a7218ee8b9fc8fac55d7c4d4fd60c5a8",
+   "sessionId": "S-361C3267A4",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-64B9473AE5",
+   "seq": 14,
+   "ts": "2026-12-04T10:17:25.528Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-BC12E4F008",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-4A05EA1A24",
+   "seq": 15,
+   "ts": "2026-12-04T10:17:41.464Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-BC12E4F008",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "home",
+   "payload": {
+    "action": "nativeRoute"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-B6EA89DFEF",
+   "seq": 16,
+   "ts": "2026-12-04T10:17:46.499Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-BC12E4F008",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "home",
+   "payload": {
+    "action": "nativeRoute"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-ACCEB0637B",
+   "seq": 17,
+   "ts": "2026-12-04T10:17:53.896Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-BC12E4F008",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "home",
+   "payload": {
+    "action": "nativeRoute"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-CB30B463E6",
+   "seq": 18,
+   "ts": "2026-12-04T11:30:54.705Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-BC12E4F008",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-C644785E34",
+   "seq": 19,
+   "ts": "2026-12-04T11:31:22.350Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-4495836723",
+   "seq": 20,
+   "ts": "2026-12-04T11:31:48.296Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-558F4D7FAC",
+   "seq": 21,
+   "ts": "2026-12-04T11:31:48.296Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-D7B778BB8E",
+   "seq": 22,
+   "ts": "2026-12-04T11:43:26.874Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-CA8C0B9AE3",
+   "seq": 23,
+   "ts": "2026-12-04T11:43:28.138Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "validate",
+    "kind": "task",
+    "task": "loan.repay.validate",
+    "status": "error"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-117222A9CC",
+   "seq": 24,
+   "ts": "2026-12-04T11:43:28.138Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-1CA464332E",
+   "seq": 25,
+   "ts": "2026-12-04T11:43:28.528Z",
+   "configVersion": 11,
+   "type": "ERROR",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "code": "DATA_SOURCE_FAILED",
+    "source": "loan.repay.accounts"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-58C5691819",
+   "seq": 26,
+   "ts": "2026-12-04T11:43:28.573Z",
+   "configVersion": 11,
+   "type": "ERROR",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "code": "DATA_SOURCE_FAILED",
+    "source": "loan.detail"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-A5EDB1278E",
+   "seq": 27,
+   "ts": "2026-12-04T11:43:28.587Z",
+   "configVersion": 11,
+   "type": "ERROR",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "code": "DATA_SOURCE_FAILED",
+    "source": "loan.outstanding"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-581756E2C7",
+   "seq": 28,
+   "ts": "2026-12-04T11:43:30.646Z",
+   "configVersion": 11,
+   "type": "JOURNEY_ABANDONED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-179F54DB9B",
+   "seq": 29,
+   "ts": "2026-12-04T11:43:30.886Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-1F3CEF8F05",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-3960D458B9",
+   "seq": 30,
+   "ts": "2026-12-04T11:43:43.967Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-53B3793F82",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-2583A3BF86",
+   "seq": 31,
+   "ts": "2026-12-04T11:46:27.807Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-099D5D3106",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-CA1F18FA47",
+   "seq": 32,
+   "ts": "2026-12-04T11:46:53.762Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-099D5D3106",
+   "source": "server"
+  },
+  {
+   "eventId": "EV-0B21D10865",
+   "seq": 33,
+   "ts": "2026-12-04T11:47:14.444Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-168E4F7951",
+   "seq": 34,
+   "ts": "2026-12-04T11:47:38.612Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-58E050526A",
+   "seq": 35,
+   "ts": "2026-12-04T11:47:38.613Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-A3C5CD75E3",
+   "seq": 36,
+   "ts": "2026-12-04T11:47:45.495Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-92EE3D5275",
+   "seq": 37,
+   "ts": "2026-12-04T11:47:46.008Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "validate",
+    "kind": "task",
+    "task": "loan.repay.validate",
+    "status": "success"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-57374DCD0D",
+   "seq": 38,
+   "ts": "2026-12-04T11:47:46.008Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "review",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-F13781FDAF",
+   "seq": 39,
+   "ts": "2026-12-04T11:47:54.463Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-2578188ECA",
+   "seq": 40,
+   "ts": "2026-12-04T11:47:56.085Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "submit",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "challenge"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-BD0E5CD8EF",
+   "seq": 41,
+   "ts": "2026-12-04T11:47:56.085Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "otp",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-A7D3305862",
+   "seq": 42,
+   "ts": "2026-12-04T11:48:07.903Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-B685695E5F",
+   "seq": 43,
+   "ts": "2026-12-04T11:48:08.361Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "verify",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "challenge"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-249A008B12",
+   "seq": 44,
+   "ts": "2026-12-04T11:48:08.361Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "otp",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-24FA4CEE4D",
+   "seq": 45,
+   "ts": "2026-12-04T11:48:16.149Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-8F54F7B9F0",
+   "seq": 46,
+   "ts": "2026-12-04T11:48:28.078Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "verify",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "success"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-88EB209681",
+   "seq": 47,
+   "ts": "2026-12-04T11:48:28.078Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "done",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-04202E16C2",
+   "seq": 48,
+   "ts": "2026-12-04T11:48:28.078Z",
+   "configVersion": 11,
+   "type": "JOURNEY_COMPLETED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "outcome": "done"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-BA4A24A6DF",
+   "seq": 49,
+   "ts": "2026-12-04T11:48:30.342Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-C7CDEFE9FC",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "action": "finish"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-80C96FB9D2",
+   "seq": 50,
+   "ts": "2026-12-07T05:46:17.665Z",
+   "configVersion": 11,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-C42DDC1DD5",
+   "seq": 51,
+   "ts": "2026-12-07T05:50:46.012Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-442063D2C8",
+   "seq": 52,
+   "ts": "2026-12-07T05:50:46.013Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-6935B0AC07",
+   "seq": 53,
+   "ts": "2026-12-07T05:50:56.391Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-6E7338F783",
+   "seq": 54,
+   "ts": "2026-12-07T05:50:56.817Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "validate",
+    "kind": "task",
+    "task": "loan.repay.validate",
+    "status": "success"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-9301013044",
+   "seq": 55,
+   "ts": "2026-12-07T05:50:56.817Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "review",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-15EC74968D",
+   "seq": 56,
+   "ts": "2026-12-07T05:50:59.886Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-1B2048D398",
+   "seq": 57,
+   "ts": "2026-12-07T05:51:01.252Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "submit",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "challenge"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-42073C4DC0",
+   "seq": 58,
+   "ts": "2026-12-07T05:51:01.252Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "otp",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-E554E15A17",
+   "seq": 59,
+   "ts": "2026-12-07T05:51:08.524Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-F8C8E5E3C1",
+   "seq": 60,
+   "ts": "2026-12-07T05:51:09.663Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "verify",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "success"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-E24DB2D40E",
+   "seq": 61,
+   "ts": "2026-12-07T05:51:09.664Z",
+   "configVersion": 11,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "done",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-D4C55BE05E",
+   "seq": 62,
+   "ts": "2026-12-07T05:51:09.664Z",
+   "configVersion": 11,
+   "type": "JOURNEY_COMPLETED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "outcome": "done"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-5C66CFF770",
+   "seq": 63,
+   "ts": "2026-12-07T05:51:11.834Z",
+   "configVersion": 11,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-F037D5D20E",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "action": "finish"
+   },
+   "clientConfigVersion": 11
+  },
+  {
+   "eventId": "EV-BD6EB0B039",
+   "seq": 64,
+   "ts": "2026-12-07T06:16:14.166Z",
+   "configVersion": 12,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-5E81F28BD6",
+   "seq": 65,
+   "ts": "2026-12-07T06:16:48.727Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-C00169FB4F",
+   "seq": 66,
+   "ts": "2026-12-07T06:16:48.727Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-4074C2E610",
+   "seq": 67,
+   "ts": "2026-12-07T06:17:05.445Z",
+   "configVersion": 12,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-1BD119767F",
+   "seq": 68,
+   "ts": "2026-12-07T06:17:06.004Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "validate",
+    "kind": "task",
+    "task": "loan.repay.validate",
+    "status": "success"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-B7CA2EA991",
+   "seq": 69,
+   "ts": "2026-12-07T06:17:06.004Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "otp",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-43C6DF090D",
+   "seq": 70,
+   "ts": "2026-12-07T06:17:14.466Z",
+   "configVersion": 12,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-D0BBE48037",
+   "seq": 71,
+   "ts": "2026-12-07T06:17:14.814Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "verify",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "challenge"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-4C1EC1EA72",
+   "seq": 72,
+   "ts": "2026-12-07T06:17:14.814Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "otp",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-3F959C6C1B",
+   "seq": 73,
+   "ts": "2026-12-07T06:17:35.468Z",
+   "configVersion": 12,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-F3B66DE943",
+   "seq": 74,
+   "ts": "2026-12-07T06:17:37.682Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_otp",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "verify",
+    "kind": "task",
+    "task": "loan.repay.submit",
+    "status": "success"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-D41E660FA3",
+   "seq": 75,
+   "ts": "2026-12-07T06:17:37.682Z",
+   "configVersion": 12,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "done",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-35F69B9FB4",
+   "seq": 76,
+   "ts": "2026-12-07T06:17:37.682Z",
+   "configVersion": 12,
+   "type": "JOURNEY_COMPLETED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "outcome": "done"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-154C349C7E",
+   "seq": 77,
+   "ts": "2026-12-07T06:17:39.971Z",
+   "configVersion": 12,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_result",
+   "payload": {
+    "action": "finish"
+   },
+   "clientConfigVersion": 12
+  },
+  {
+   "eventId": "EV-6390B2CF15",
+   "seq": 78,
+   "ts": "2026-12-07T06:23:41.574Z",
+   "configVersion": 13,
+   "type": "CONFIG_APPLIED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "configVersion": 13
+   },
+   "clientConfigVersion": 13
+  },
+  {
+   "eventId": "EV-9331CCDE20",
+   "seq": 79,
+   "ts": "2026-12-07T06:23:52.514Z",
+   "configVersion": 13,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2
+   },
+   "clientConfigVersion": 13
+  },
+  {
+   "eventId": "EV-8694494834",
+   "seq": 80,
+   "ts": "2026-12-07T06:23:52.514Z",
+   "configVersion": 13,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 13
+  },
+  {
+   "eventId": "EV-E3AEB385D9",
+   "seq": 81,
+   "ts": "2026-12-07T06:23:57.936Z",
+   "configVersion": 13,
+   "type": "JOURNEY_ABANDONED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 2,
+    "step": "form"
+   },
+   "clientConfigVersion": 13
+  },
+  {
+   "eventId": "EV-E479E94976",
+   "seq": 82,
+   "ts": "2026-12-07T06:24:36.521Z",
+   "configVersion": 14,
+   "type": "CONFIG_APPLIED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "configVersion": 14
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-EE04E89166",
+   "seq": 83,
+   "ts": "2026-12-07T06:25:29.132Z",
+   "configVersion": 14,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-A75AAEDE5C",
+   "seq": 84,
+   "ts": "2026-12-07T06:25:29.132Z",
+   "configVersion": 14,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-BEF5693E23",
+   "seq": 85,
+   "ts": "2026-12-07T06:25:33.667Z",
+   "configVersion": 14,
+   "type": "JOURNEY_ABANDONED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-7F43DF6205",
+   "seq": 86,
+   "ts": "2026-12-07T06:32:05.198Z",
+   "configVersion": 14,
+   "type": "JOURNEY_STARTED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-6449E4D458",
+   "seq": 87,
+   "ts": "2026-12-07T06:32:05.198Z",
+   "configVersion": 14,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "form",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-2E2A799F0A",
+   "seq": 88,
+   "ts": "2026-12-07T06:32:11.905Z",
+   "configVersion": 14,
+   "type": "UI_ACTION",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "action": "next"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-8910E3A60A",
+   "seq": 89,
+   "ts": "2026-12-07T06:32:13.597Z",
+   "configVersion": 14,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_form",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "validate",
+    "kind": "task",
+    "task": "loan.repay.validate",
+    "status": "success"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-145871838B",
+   "seq": 90,
+   "ts": "2026-12-07T06:32:13.597Z",
+   "configVersion": 14,
+   "type": "JOURNEY_STEP",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "review",
+    "kind": "screen"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-E0FF73827D",
+   "seq": 91,
+   "ts": "2026-12-07T06:32:18.292Z",
+   "configVersion": 14,
+   "type": "JOURNEY_ABANDONED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "screen": "loan_repay_review",
+   "payload": {
+    "journey": "loan_repay",
+    "version": 1,
+    "step": "review"
+   },
+   "clientConfigVersion": 14
+  },
+  {
+   "eventId": "EV-A3332753B3",
+   "seq": 92,
+   "ts": "2026-12-07T06:33:06.625Z",
+   "configVersion": 15,
+   "type": "CONFIG_APPLIED",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-B56E47E4A9",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "client",
+   "platform": "web",
+   "appVersion": "1.0.0",
+   "payload": {
+    "configVersion": 15
+   },
+   "clientConfigVersion": 15
+  },
+  {
+   "eventId": "EV-3353E25E65",
+   "seq": 93,
+   "ts": "2026-12-07T10:46:06.237Z",
+   "configVersion": 15,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-D9D3C6B2DF",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-0B9002F1B0",
+   "seq": 94,
+   "ts": "2026-12-07T11:06:55.366Z",
+   "configVersion": 15,
+   "type": "SESSION_LOGOUT",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "sessionId": "S-D9D3C6B2DF",
+   "source": "server"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "S-BEED5CFFFC",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T05:38:09.643Z"
+  },
+  {
+   "id": "S-B9B0A151C8",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T06:53:46.738Z",
+   "endedAt": "2026-12-04T06:58:17.492Z"
+  },
+  {
+   "id": "S-EF4BC71104",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T06:58:38.980Z",
+   "endedAt": "2026-12-04T07:20:33.986Z"
+  },
+  {
+   "id": "S-F67A4C86D1",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T07:21:02.342Z",
+   "endedAt": "2026-12-04T07:22:02.070Z"
+  },
+  {
+   "id": "S-7725BBC597",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T07:22:20.469Z",
+   "endedAt": "2026-12-04T07:25:20.536Z"
+  },
+  {
+   "id": "S-361C3267A4",
+   "customerId": "u_d4619ca04321e84c9a780ff47c2ace62a7218ee8b9fc8fac55d7c4d4fd60c5a8",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T07:25:36.168Z",
+   "endedAt": "2026-12-04T10:17:07.580Z"
+  },
+  {
+   "id": "S-BC12E4F008",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T10:17:25.527Z",
+   "endedAt": "2026-12-04T11:30:54.704Z"
+  },
+  {
+   "id": "S-1F3CEF8F05",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T11:31:22.349Z",
+   "endedAt": "2026-12-04T11:43:30.886Z"
+  },
+  {
+   "id": "S-53B3793F82",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T11:43:43.967Z"
+  },
+  {
+   "id": "S-099D5D3106",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T11:46:27.800Z",
+   "endedAt": "2026-12-04T11:46:53.761Z"
+  },
+  {
+   "id": "S-C7CDEFE9FC",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "5d1c07afcb459feff2fae3baad1427e2",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-04T11:47:14.444Z"
+  },
+  {
+   "id": "S-F037D5D20E",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-07T05:46:17.665Z"
+  },
+  {
+   "id": "S-B56E47E4A9",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-07T06:16:14.166Z"
+  },
+  {
+   "id": "S-D9D3C6B2DF",
+   "customerId": "u_24d61fee6f8ef8a83538e16f05b2b9e48e15f9c55d572ad3043535d29f29e775",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "6c5fd545693ea23947a4f3c076f70de0",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1",
+    "TextField@1",
+    "AmountField@1",
+    "SelectList@1",
+    "OtpInput@1"
+   ],
+   "startedAt": "2026-12-07T10:46:06.237Z",
+   "endedAt": "2026-12-07T11:06:55.366Z"
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-04T04:39:06.224Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "bfdb5db083731cc70b59ffb8",
+   "prevHash": "GENESIS"
+  },
+  {
+   "ts": "2026-12-04T05:22:32.974Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:home",
+   "detail": {},
+   "hash": "9ef603c19dfd468a8b1b5ada",
+   "prevHash": "bfdb5db083731cc70b59ffb8"
+  },
+  {
+   "ts": "2026-12-04T05:22:38.252Z",
+   "actor": "maker",
+   "action": "RELEASE_SUBMITTED",
+   "entity": "release:2",
+   "detail": {
+    "items": [
+     "screen:home"
+    ]
+   },
+   "hash": "8bd9166cbd354feaa88955df",
+   "prevHash": "9ef603c19dfd468a8b1b5ada"
+  },
+  {
+   "ts": "2026-12-04T05:24:40.850Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "80e760b0c2a3b2ea0a452f00",
+   "prevHash": "8bd9166cbd354feaa88955df"
+  },
+  {
+   "ts": "2026-12-04T05:24:44.095Z",
+   "actor": "checker",
+   "action": "RELEASE_PUBLISHED",
+   "entity": "release:2",
+   "detail": {
+    "configVersion": 9
+   },
+   "hash": "8388164111aca78d7963a4a1",
+   "prevHash": "80e760b0c2a3b2ea0a452f00"
+  },
+  {
+   "ts": "2026-12-04T05:26:44.135Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "5f5eda4ac07adc11351a482d",
+   "prevHash": "8388164111aca78d7963a4a1"
+  },
+  {
+   "ts": "2026-12-04T05:27:09.231Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "c93673195dc2cad3257cb609",
+   "prevHash": "5f5eda4ac07adc11351a482d"
+  },
+  {
+   "ts": "2026-12-04T05:27:35.395Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "079e14b1d0e61687ee2e6e21",
+   "prevHash": "c93673195dc2cad3257cb609"
+  },
+  {
+   "ts": "2026-12-04T05:28:36.764Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "5bcd46e121239cbf2569eb18",
+   "prevHash": "079e14b1d0e61687ee2e6e21"
+  },
+  {
+   "ts": "2026-12-04T06:40:11.920Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "4a405f20b63779a059f48f11",
+   "prevHash": "5bcd46e121239cbf2569eb18"
+  },
+  {
+   "ts": "2026-12-04T06:49:41.992Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "06f3fae63af49ee3cd04a9cc",
+   "prevHash": "4a405f20b63779a059f48f11"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.009Z",
+   "actor": "admin",
+   "action": "WIDGET_REGISTERED",
+   "entity": "AppWidget@1",
+   "detail": {},
+   "hash": "0f3c8d446f50b82ad1ee85ac",
+   "prevHash": "06f3fae63af49ee3cd04a9cc"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.022Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loans",
+   "detail": {},
+   "hash": "2a379816168b6003c272c5d6",
+   "prevHash": "0f3c8d446f50b82ad1ee85ac"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.030Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_detail",
+   "detail": {},
+   "hash": "4b96453357e75df1f3de5d2e",
+   "prevHash": "2a379816168b6003c272c5d6"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.038Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_transactions",
+   "detail": {},
+   "hash": "105d892bfc9bb9545bbd2ea1",
+   "prevHash": "4b96453357e75df1f3de5d2e"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.047Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_repay_form",
+   "detail": {},
+   "hash": "00ae7389fff7cf87d43bae42",
+   "prevHash": "105d892bfc9bb9545bbd2ea1"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.058Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_repay_review",
+   "detail": {},
+   "hash": "9a41cdcc45d2d91ad38f901b",
+   "prevHash": "00ae7389fff7cf87d43bae42"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.067Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_repay_otp",
+   "detail": {},
+   "hash": "1ab0a83c98c25691665b2470",
+   "prevHash": "9a41cdcc45d2d91ad38f901b"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.074Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_repay_result",
+   "detail": {},
+   "hash": "e49886b99d2a028441a1c490",
+   "prevHash": "1ab0a83c98c25691665b2470"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.081Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_repay_failed",
+   "detail": {},
+   "hash": "866b7096989bde99f2890de6",
+   "prevHash": "e49886b99d2a028441a1c490"
+  },
+  {
+   "ts": "2026-12-04T06:49:42.090Z",
+   "actor": "admin",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "f467b0dd991859d0e426068f",
+   "prevHash": "866b7096989bde99f2890de6"
+  },
+  {
+   "ts": "2026-12-04T06:49:47.964Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "760c47a484a7711d733623f7",
+   "prevHash": "f467b0dd991859d0e426068f"
+  },
+  {
+   "ts": "2026-12-04T07:18:44.730Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loans",
+   "detail": {},
+   "hash": "57e8f47c2c5a97c91e5e929e",
+   "prevHash": "760c47a484a7711d733623f7"
+  },
+  {
+   "ts": "2026-12-04T07:18:51.406Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loans",
+   "detail": {},
+   "hash": "55867596a316a34ac0b129d2",
+   "prevHash": "57e8f47c2c5a97c91e5e929e"
+  },
+  {
+   "ts": "2026-12-04T07:19:12.256Z",
+   "actor": "maker",
+   "action": "RELEASE_SUBMITTED",
+   "entity": "release:3",
+   "detail": {
+    "items": [
+     "screen:loans",
+     "screen:loan_detail",
+     "screen:loan_transactions",
+     "screen:loan_repay_form",
+     "screen:loan_repay_review",
+     "screen:loan_repay_otp",
+     "screen:loan_repay_result",
+     "screen:loan_repay_failed",
+     "journey:loan_repay"
+    ]
+   },
+   "hash": "8cacd7a470a09360292f850d",
+   "prevHash": "55867596a316a34ac0b129d2"
+  },
+  {
+   "ts": "2026-12-04T07:19:36.806Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "50fa02ef6e909fa921273a43",
+   "prevHash": "8cacd7a470a09360292f850d"
+  },
+  {
+   "ts": "2026-12-04T07:19:42.395Z",
+   "actor": "checker",
+   "action": "RELEASE_PUBLISHED",
+   "entity": "release:3",
+   "detail": {
+    "configVersion": 10
+   },
+   "hash": "6ef344c90d6b7a0b9ed66ed6",
+   "prevHash": "50fa02ef6e909fa921273a43"
+  },
+  {
+   "ts": "2026-12-04T07:19:52.548Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "3fc432ba96350d7f1b558ea4",
+   "prevHash": "6ef344c90d6b7a0b9ed66ed6"
+  },
+  {
+   "ts": "2026-12-04T07:24:03.273Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_detail",
+   "detail": {},
+   "hash": "048dffca01246595c2519309",
+   "prevHash": "3fc432ba96350d7f1b558ea4"
+  },
+  {
+   "ts": "2026-12-04T07:24:38.246Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_detail",
+   "detail": {},
+   "hash": "4ced5979c81ac75e28716350",
+   "prevHash": "048dffca01246595c2519309"
+  },
+  {
+   "ts": "2026-12-04T10:15:39.046Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "theme:default",
+   "detail": {},
+   "hash": "85871c924caf9a66f580550c",
+   "prevHash": "4ced5979c81ac75e28716350"
+  },
+  {
+   "ts": "2026-12-04T10:15:50.072Z",
+   "actor": "maker",
+   "action": "RELEASE_SUBMITTED",
+   "entity": "release:4",
+   "detail": {
+    "items": [
+     "theme:default"
+    ]
+   },
+   "hash": "d95a6ac9a394a7bf0b9bb721",
+   "prevHash": "85871c924caf9a66f580550c"
+  },
+  {
+   "ts": "2026-12-04T10:16:07.453Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "e964b6df8f10b2b0ae5288fb",
+   "prevHash": "d95a6ac9a394a7bf0b9bb721"
+  },
+  {
+   "ts": "2026-12-04T10:16:11.365Z",
+   "actor": "checker",
+   "action": "RELEASE_PUBLISHED",
+   "entity": "release:4",
+   "detail": {
+    "configVersion": 11
+   },
+   "hash": "7e7733a168109976b310855e",
+   "prevHash": "e964b6df8f10b2b0ae5288fb"
+  },
+  {
+   "ts": "2026-12-04T10:16:32.282Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "b46bace38a91dbba7b6ef2a5",
+   "prevHash": "7e7733a168109976b310855e"
+  },
+  {
+   "ts": "2026-12-04T11:28:20.638Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "83ed14e691abb68ef87a768f",
+   "prevHash": "b46bace38a91dbba7b6ef2a5"
+  },
+  {
+   "ts": "2026-12-04T11:30:05.561Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "3492f129e88fded971eb953e",
+   "prevHash": "83ed14e691abb68ef87a768f"
+  },
+  {
+   "ts": "2026-12-04T11:37:28.139Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "4bd392ecef5790672f11f382",
+   "prevHash": "3492f129e88fded971eb953e"
+  },
+  {
+   "ts": "2026-12-04T12:00:16.691Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "9641156acfecb08541dd4510",
+   "prevHash": "4bd392ecef5790672f11f382"
+  },
+  {
+   "ts": "2026-12-07T05:22:45.154Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "b881fabe30143fe0138633e7",
+   "prevHash": "9641156acfecb08541dd4510"
+  },
+  {
+   "ts": "2026-12-07T05:41:48.568Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "9169019784f491bcfaf1ddcd",
+   "prevHash": "b881fabe30143fe0138633e7"
+  },
+  {
+   "ts": "2026-12-07T05:57:18.237Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "1d610be69afc50b914756a22",
+   "prevHash": "9169019784f491bcfaf1ddcd"
+  },
+  {
+   "ts": "2026-12-07T05:58:09.990Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "15de5c78d50db7672e0171e5",
+   "prevHash": "1d610be69afc50b914756a22"
+  },
+  {
+   "ts": "2026-12-07T06:11:00.297Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "ad710f5aea506ce9f79b53c4",
+   "prevHash": "15de5c78d50db7672e0171e5"
+  },
+  {
+   "ts": "2026-12-07T06:12:24.393Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "5fe4db36cc503ad2e37857e4",
+   "prevHash": "ad710f5aea506ce9f79b53c4"
+  },
+  {
+   "ts": "2026-12-07T06:13:17.109Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "4954e308da5a110b9a2c5063",
+   "prevHash": "5fe4db36cc503ad2e37857e4"
+  },
+  {
+   "ts": "2026-12-07T06:13:41.959Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "backTo": 1
+   },
+   "hash": "1a12f85a91ab674b3d158f38",
+   "prevHash": "4954e308da5a110b9a2c5063"
+  },
+  {
+   "ts": "2026-12-07T06:15:13.028Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "95c6e20f9101cca11eb4218d",
+   "prevHash": "1a12f85a91ab674b3d158f38"
+  },
+  {
+   "ts": "2026-12-07T06:15:21.182Z",
+   "actor": "maker",
+   "action": "RELEASE_SUBMITTED",
+   "entity": "release:5",
+   "detail": {
+    "items": [
+     "journey:loan_repay"
+    ]
+   },
+   "hash": "8584d754f75110b5e1b5260d",
+   "prevHash": "95c6e20f9101cca11eb4218d"
+  },
+  {
+   "ts": "2026-12-07T06:15:37.275Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "2ca8c3bbeba3062161986187",
+   "prevHash": "8584d754f75110b5e1b5260d"
+  },
+  {
+   "ts": "2026-12-07T06:15:41.665Z",
+   "actor": "checker",
+   "action": "RELEASE_PUBLISHED",
+   "entity": "release:5",
+   "detail": {
+    "configVersion": 12
+   },
+   "hash": "8500549e90a885f6c7c9a2a8",
+   "prevHash": "2ca8c3bbeba3062161986187"
+  },
+  {
+   "ts": "2026-12-07T06:22:22.109Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "45761ad50ada7e5b8d8fb309",
+   "prevHash": "8500549e90a885f6c7c9a2a8"
+  },
+  {
+   "ts": "2026-12-07T06:23:14.772Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:loan_repay_form",
+   "detail": {},
+   "hash": "9faddbf7d56d0a2ba9b4eab6",
+   "prevHash": "45761ad50ada7e5b8d8fb309"
+  },
+  {
+   "ts": "2026-12-07T06:23:23.028Z",
+   "actor": "maker",
+   "action": "RELEASE_SUBMITTED",
+   "entity": "release:6",
+   "detail": {
+    "items": [
+     "screen:loan_repay_form"
+    ]
+   },
+   "hash": "3a809402c18f808170b88d20",
+   "prevHash": "9faddbf7d56d0a2ba9b4eab6"
+  },
+  {
+   "ts": "2026-12-07T06:23:37.327Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "4579ca4446ddfce51265950c",
+   "prevHash": "3a809402c18f808170b88d20"
+  },
+  {
+   "ts": "2026-12-07T06:23:40.122Z",
+   "actor": "checker",
+   "action": "RELEASE_PUBLISHED",
+   "entity": "release:6",
+   "detail": {
+    "configVersion": 13
+   },
+   "hash": "7d0c16e560b8df2440d90720",
+   "prevHash": "4579ca4446ddfce51265950c"
+  },
+  {
+   "ts": "2026-12-07T06:24:35.043Z",
+   "actor": "checker",
+   "action": "RELEASE_ROLLBACK",
+   "entity": "release:7",
+   "detail": {
+    "to": 3
+   },
+   "hash": "c684a2b6f4086670b188b215",
+   "prevHash": "7d0c16e560b8df2440d90720"
+  },
+  {
+   "ts": "2026-12-07T06:25:54.707Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "7db5bd00527e4617ef1344c8",
+   "prevHash": "c684a2b6f4086670b188b215"
+  },
+  {
+   "ts": "2026-12-07T06:26:22.431Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "screen:loan_repay_form",
+   "detail": {
+    "backTo": 2
+   },
+   "hash": "09e82804e44dae46a44bfa04",
+   "prevHash": "7db5bd00527e4617ef1344c8"
+  },
+  {
+   "ts": "2026-12-07T06:26:24.768Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "backTo": 2
+   },
+   "hash": "4dd610cabda73b786164cfb6",
+   "prevHash": "09e82804e44dae46a44bfa04"
+  },
+  {
+   "ts": "2026-12-07T06:26:27.078Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "theme:default",
+   "detail": {
+    "backTo": 2
+   },
+   "hash": "859f8e7a34eadccbc9c43b4b",
+   "prevHash": "4dd610cabda73b786164cfb6"
+  },
+  {
+   "ts": "2026-12-07T06:32:51.465Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "876ff018ae63128b70c5b2a5",
+   "prevHash": "859f8e7a34eadccbc9c43b4b"
+  },
+  {
+   "ts": "2026-12-07T06:33:05.470Z",
+   "actor": "checker",
+   "action": "RELEASE_ROLLBACK",
+   "entity": "release:8",
+   "detail": {
+    "to": 5
+   },
+   "hash": "ae9d5b84ca56836e322d6af5",
+   "prevHash": "876ff018ae63128b70c5b2a5"
+  },
+  {
+   "ts": "2026-12-07T06:33:53.092Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "7f084580be39fd5e6e6d87d9",
+   "prevHash": "ae9d5b84ca56836e322d6af5"
+  },
+  {
+   "ts": "2026-12-07T06:34:50.898Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "screen:loan_repay_form",
+   "detail": {
+    "backTo": 2
+   },
+   "hash": "a33e3d1f79208ced1c9fabfe",
+   "prevHash": "7f084580be39fd5e6e6d87d9"
+  },
+  {
+   "ts": "2026-12-07T06:35:18.519Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:original_loan_repay",
+   "detail": {},
+   "hash": "78cee9fea66e58a5f9764507",
+   "prevHash": "a33e3d1f79208ced1c9fabfe"
+  },
+  {
+   "ts": "2026-12-07T06:46:43.995Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "9419786fe499ff9aa1775872",
+   "prevHash": "78cee9fea66e58a5f9764507"
+  },
+  {
+   "ts": "2026-12-07T06:47:23.040Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "screen:loan_repay_form",
+   "detail": {
+    "backTo": 1
+   },
+   "hash": "fbb6e4ad2b6964d3af907406",
+   "prevHash": "9419786fe499ff9aa1775872"
+  },
+  {
+   "ts": "2026-12-07T06:48:48.043Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 1
+   },
+   "hash": "53679ff5a350c7076ad17d07",
+   "prevHash": "fbb6e4ad2b6964d3af907406"
+  },
+  {
+   "ts": "2026-12-07T06:49:06.045Z",
+   "actor": "maker",
+   "action": "DRAFT_DISCARDED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "backTo": 2
+   },
+   "hash": "6f3e56427cd54572b8dbba3b",
+   "prevHash": "53679ff5a350c7076ad17d07"
+  },
+  {
+   "ts": "2026-12-07T06:49:12.490Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 1
+   },
+   "hash": "d1661787e027457d31f5bc8d",
+   "prevHash": "6f3e56427cd54572b8dbba3b"
+  },
+  {
+   "ts": "2026-12-07T06:49:18.906Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 2
+   },
+   "hash": "83d35b7fea1bc8eefc3ee9b3",
+   "prevHash": "d1661787e027457d31f5bc8d"
+  },
+  {
+   "ts": "2026-12-07T06:49:30.929Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 1
+   },
+   "hash": "5c340d276b5eb0d670523733",
+   "prevHash": "83d35b7fea1bc8eefc3ee9b3"
+  },
+  {
+   "ts": "2026-12-07T07:09:51.611Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 2
+   },
+   "hash": "b321b164db04a1a15ff88e17",
+   "prevHash": "5c340d276b5eb0d670523733"
+  },
+  {
+   "ts": "2026-12-07T07:17:45.145Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:loan_repay",
+   "detail": {},
+   "hash": "66158235612794d483b59de2",
+   "prevHash": "b321b164db04a1a15ff88e17"
+  },
+  {
+   "ts": "2026-12-07T07:17:52.314Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 1
+   },
+   "hash": "4a637e6517e3dfa154752efe",
+   "prevHash": "66158235612794d483b59de2"
+  },
+  {
+   "ts": "2026-12-07T07:21:31.690Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 2
+   },
+   "hash": "3b5293e02ac52d3ad0c07fbd",
+   "prevHash": "4a637e6517e3dfa154752efe"
+  },
+  {
+   "ts": "2026-12-07T07:22:14.538Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "2051c809c2785211dca3ca88",
+   "prevHash": "3b5293e02ac52d3ad0c07fbd"
+  },
+  {
+   "ts": "2026-12-07T07:24:39.511Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "750e2762d279f1040fbefd4a",
+   "prevHash": "2051c809c2785211dca3ca88"
+  },
+  {
+   "ts": "2026-12-07T07:25:31.700Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "journey:original_loan_repay",
+   "detail": {},
+   "hash": "64df4a8fd6dae02eec58f0b4",
+   "prevHash": "750e2762d279f1040fbefd4a"
+  },
+  {
+   "ts": "2026-12-07T07:32:57.479Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "6b298e89302466aafce77050",
+   "prevHash": "64df4a8fd6dae02eec58f0b4"
+  },
+  {
+   "ts": "2026-12-07T07:33:05.260Z",
+   "actor": "maker",
+   "action": "DRAFT_DELETED",
+   "entity": "journey:original_loan_repay",
+   "detail": {},
+   "hash": "c09fef5b229c34d6c95861be",
+   "prevHash": "6b298e89302466aafce77050"
+  },
+  {
+   "ts": "2026-12-07T10:46:05.992Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "e34df94759ed7b2dca61667b",
+   "prevHash": "c09fef5b229c34d6c95861be"
+  },
+  {
+   "ts": "2026-12-07T10:46:40.064Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 1
+   },
+   "hash": "82368f04ad51e40896dc5706",
+   "prevHash": "e34df94759ed7b2dca61667b"
+  },
+  {
+   "ts": "2026-12-07T10:47:25.950Z",
+   "actor": "maker",
+   "action": "DRAFT_RESTORED",
+   "entity": "journey:loan_repay",
+   "detail": {
+    "from": 2
+   },
+   "hash": "b778fdf9d57bb53796848e0e",
+   "prevHash": "82368f04ad51e40896dc5706"
+  }
+ ],
+ "seq": 94
 }

@@ -10,7 +10,11 @@ function hashPassword(pw) {
 
 // ---------- Widget registry (manifests) ----------
 const P = (type, extra = {}) => ({ type, ...extra });
-const APP_WIDGETS = ['retail-accounts', 'casa-account-card', 'loans-account-card', 'loan-summary', 'credit-card', 'recent-account-transactions', 'spend-summary', 'quick-links', 'offers'];
+const HOME_APP_WIDGETS = ['retail-accounts', 'casa-account-card', 'loans-account-card', 'loan-summary', 'credit-card', 'recent-account-transactions', 'spend-summary', 'quick-links', 'offers'];
+// The loan screens' own blocks: each loan screen supplies them, bound to what
+// it shows (the app's RetailLoanBlocks.names). Place them on that screen only.
+const LOAN_APP_WIDGETS = ['loan-list-summary', 'loan-list-accounts', 'loan-detail-banner', 'loan-detail-info', 'loan-detail-schedule', 'loan-transactions'];
+const APP_WIDGETS = [...HOME_APP_WIDGETS, ...LOAN_APP_WIDGETS];
 const widgets = [
   { type: 'Column', major: 1, category: 'Layout', container: true, events: [], props: { padding: P('number', { default: 16 }), gap: P('number', { default: 12 }), scroll: P('boolean', { default: false }), align: P('enum', { values: ['stretch', 'start', 'center'] }) } },
   { type: 'Row', major: 1, category: 'Layout', container: true, events: [], props: { gap: P('number', { default: 8 }), align: P('enum', { values: ['start', 'center', 'spaceBetween'] }) } },
@@ -29,7 +33,7 @@ const widgets = [
   { type: 'ReviewSummary', major: 1, category: 'Banking', events: [], props: { rows: P('json', { default: [{ label: 'Label', value: 'Value' }] }) } },
   { type: 'ResultPanel', major: 1, category: 'Banking', events: [], props: { status: P('enum', { values: ['success', 'failure'] }), title: P('string', { default: 'Done' }), message: P('string') } },
   // The Demo Bank app's own Home widgets, placed by name (CONTRACT-OBDX §4).
-  // Keep APP_WIDGETS in step with the app's RetailAppWidgets.names.
+  // Keep APP_WIDGETS in step with the app's RetailAppWidgets.names + RetailLoanBlocks.names.
   { type: 'AppWidget', major: 1, category: 'App widgets', events: [], props: { name: P('enum', { values: APP_WIDGETS }) } },
   { type: 'Divider', major: 1, category: 'Layout', events: [], props: {} },
   { type: 'Spacer', major: 1, category: 'Layout', events: [], props: { size: P('number', { default: 16 }) } },
@@ -81,10 +85,135 @@ const screens = {
       { type: 'AccountList', bind: { items: 'accounts' }, on: { tap: route('/accounts') } },
     ] },
   },
+  // The loan module (LOAN_POC.md phase 2). Each lays out the whole body of
+  // the app's own loan screen, like `home` (CONTRACT-OBDX §10); the header
+  // stays the app's. They start as today's screens, so the Studio shows what
+  // is already there; add Banners, Text or Buttons around the blocks.
+  ...LOAN_SCREENS(),
+  ...LOAN_REPAY().screens,
 };
 
-// Journeys run in the app (CONTRACT-OBDX §5). The POC journey is chosen in phase 0.
-const journeys = {};
+function LOAN_SCREENS() {
+  const block = (name) => ({ type: 'AppWidget', props: { name } });
+  return {
+    loans: {
+      id: 'loans', title: 'My loans', layout: 'full',
+      data: {},
+      root: { type: 'Column', props: { padding: 0, gap: 20 }, children: [
+        block('loan-list-summary'),
+        block('loan-list-accounts'),
+      ] },
+    },
+    // Opened for one loan: `{{args.id}}` is its opaque id (`l1` ...). Bind
+    // more of it with `"data": {"loan": {"source": "loan.detail",
+    // "params": {"id": "{{args.id}}"}}}` and `{{loan.nextDueDate}}` …
+    loan_detail: {
+      id: 'loan_detail', title: 'Loan details', layout: 'full',
+      data: {},
+      root: { type: 'Column', props: { padding: 0, gap: 16 }, children: [
+        block('loan-detail-banner'),
+        block('loan-detail-info'),
+        block('loan-detail-schedule'),
+      ] },
+    },
+    loan_transactions: {
+      id: 'loan_transactions', title: 'Loan transactions', layout: 'full',
+      data: {},
+      root: { type: 'Column', props: { padding: 0, gap: 12 }, children: [
+        block('loan-transactions'),
+      ] },
+    },
+  };
+}
+
+// Journeys run in the app (CONTRACT-OBDX §5): screens from here, tasks in the
+// app against OBDX. LOAN_POC.md phase 3: Loan Repayment.
+const journeys = { loan_repay: LOAN_REPAY().journey };
+
+// The Loan Repayment journey and its screens. Started with `{{args.id}}` =
+// the loan (`l1` ...): by the app's Repay button on the loan details screen,
+// or by any screen with `{"type": "startJourney", "journey": "loan_repay",
+// "args": {"id": "{{args.id}}"}}`.
+function LOAN_REPAY() {
+  const next = { type: 'next' };
+  const journey = {
+    id: 'loan_repay', title: 'Repay loan', start: 'form',
+    steps: {
+      form: { screen: 'loan_repay_form', next: 'validate' },
+      validate: { task: 'loan.repay.validate', onSuccess: 'review', onError: 'form' },
+      review: { screen: 'loan_repay_review', next: 'submit' },
+      // OTP on (OBDX 417 + X-CHALLENGE): `onChallenge` → the OTP screen, then the same task again.
+      submit: { task: 'loan.repay.submit', onSuccess: 'done', onChallenge: 'otp', onError: 'failed' },
+      otp: { screen: 'loan_repay_otp', next: 'verify' },
+      verify: { task: 'loan.repay.submit', onSuccess: 'done', onChallenge: 'otp', onError: 'failed' },
+      done: { screen: 'loan_repay_result', terminal: true },
+      failed: { screen: 'loan_repay_failed', terminal: true },
+    },
+  };
+  const screens = {
+    loan_repay_form: {
+      id: 'loan_repay_form', title: 'Repay loan',
+      data: {
+        loan: { source: 'loan.detail', params: { id: '{{args.id}}' } },
+        outstanding: { source: 'loan.outstanding', params: { id: '{{args.id}}' } },
+        accounts: { source: 'loan.repay.accounts' },
+      },
+      root: { type: 'Column', props: { padding: 16, gap: 16, scroll: true }, children: [
+        { type: 'BalanceCard', props: { title: 'Outstanding balance', amount: '{{outstanding.outstanding}}', currency: '{{outstanding.currency}}', subtitle: '{{loan.name}} · {{loan.number}}' } },
+        { type: 'AmountField', props: { label: 'Repayment amount', field: 'amount', currency: '{{outstanding.currency}}' } },
+        { type: 'Button', props: { label: 'Pay the full outstanding', variant: 'text' }, on: { tap: { type: 'setState', key: 'amount', value: '{{outstanding.outstanding}}' } } },
+        { type: 'SelectList', props: { label: 'Pay from', field: 'from', labelKey: 'name', subtitleKey: 'subtitle', valueKey: 'id' }, bind: { items: 'accounts' } },
+        { type: 'Button', props: { label: 'Review repayment', variant: 'primary' }, on: { tap: next } },
+      ] },
+    },
+    loan_repay_review: {
+      id: 'loan_repay_review', title: 'Review repayment',
+      data: {},
+      root: { type: 'Column', props: { padding: 16, gap: 16, scroll: true }, children: [
+        { type: 'Text', props: { text: '{{state.amountDisplay}}', style: 'headline', align: 'center' } },
+        { type: 'ReviewSummary', props: { rows: [
+          { label: 'From', value: '{{state.fromLabel}}' },
+          { label: 'To', value: '{{state.loanName}} · {{state.loanNumber}}' },
+          { label: 'Amount', value: '{{state.amountDisplay}}' },
+        ] } },
+        { type: 'Button', props: { label: 'Confirm & pay', variant: 'primary', icon: 'lock' }, on: { tap: next } },
+        { type: 'Button', props: { label: 'Change details', variant: 'secondary' }, on: { tap: { type: 'back' } } },
+      ] },
+    },
+    loan_repay_otp: {
+      id: 'loan_repay_otp', title: 'Verify payment',
+      data: {},
+      root: { type: 'Column', props: { padding: 16, gap: 16, scroll: true }, children: [
+        { type: 'Text', props: { text: 'Enter the one-time password sent to you to complete this payment.', style: 'body' } },
+        { type: 'OtpInput', props: { field: 'otp', length: 6 } },
+        { type: 'Text', props: { text: '{{state.otpHint}}', style: 'muted' } },
+        { type: 'Button', props: { label: 'Verify & pay', variant: 'primary', icon: 'lock' }, on: { tap: next } },
+      ] },
+    },
+    loan_repay_result: {
+      id: 'loan_repay_result', title: 'Repayment',
+      data: {},
+      root: { type: 'Column', props: { padding: 16, gap: 16, scroll: true }, children: [
+        { type: 'ResultPanel', props: { status: 'success', title: 'Payment successful', message: 'Your repayment of {{state.paidDisplay}} has been submitted.' } },
+        { type: 'ReviewSummary', props: { rows: [
+          { label: 'Reference', value: '{{state.reference}}' },
+          { label: 'From', value: '{{state.fromLabel}}' },
+          { label: 'To', value: '{{state.loanName}} · {{state.loanNumber}}' },
+        ] } },
+        { type: 'Button', props: { label: 'Done', variant: 'primary' }, on: { tap: { type: 'finish' } } },
+      ] },
+    },
+    loan_repay_failed: {
+      id: 'loan_repay_failed', title: 'Repayment',
+      data: {},
+      root: { type: 'Column', props: { padding: 16, gap: 16, scroll: true }, children: [
+        { type: 'ResultPanel', props: { status: 'failure', title: 'Payment not completed', message: '{{state.errorMessage}}' } },
+        { type: 'Button', props: { label: 'Done', variant: 'primary' }, on: { tap: { type: 'finish' } } },
+      ] },
+    },
+  };
+  return { journey, screens };
+}
 
 const colors = (primary, background) => ({ primary, onPrimary: '#FFFFFF', secondary: '#1B1B1B', background, surface: '#FFFFFF', onSurface: '#1B1B1B', muted: '#6B6B6B', success: '#1E8E3E', danger: '#C62828' });
 const themes = {
@@ -206,4 +335,4 @@ function seed() {
   };
 }
 
-module.exports = { seed, hashPassword };
+module.exports = { seed, hashPassword, widgets, LOAN_SCREENS, LOAN_REPAY, APP_WIDGETS };

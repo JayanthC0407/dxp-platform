@@ -1,0 +1,28 @@
+{
+  "_help": [
+    "Demo onboarding flow for one bank. Edit, then rebuild the app.",
+    "steps: the screens in order. Remove a name to hide that step; reorder to change the flow.",
+    "  Names: product, contact, otp, documents, review, selfie, address, compliance, cards, videoVerification, videoKyc.",
+    "  product and contact always come first, and otp straight after contact (the app moves them if needed).",
+    "  Without videoKyc, an application with no review reasons opens the account at once.",
+    "otpCode: the code every demo OTP accepts; its length is the OTP length (4 to 8 digits).",
+    "products: product ids offered, in order (SAVINGS, CURRENT, SALARY). Leave out to offer all.",
+    "videoKycChoices: now, scheduled, skipped - the options on the video KYC step."
+  ],
+  "steps": [
+    "product",
+    "contact",
+    "otp",
+    "documents",
+    "review",
+    "selfie",
+    "address",
+    "compliance",
+    "cards",
+    "videoVerification",
+    "videoKyc"
+  ],
+  "otpCode": "1111",
+  "products": ["SAVINGS", "CURRENT", "SALARY"],
+  "videoKycChoices": ["now", "scheduled", "skipped"]
+}

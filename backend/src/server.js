@@ -143,6 +143,23 @@ const sources = {
   'txn.history': c => adapter.txnHistory(c),
   'payees.list': c => adapter.payeesList(c),
   'cards.list': c => adapter.cardsList(c),
+  // Loans, in the app's shapes (CONTRACT-OBDX §6). Sample values only: the
+  // app reads the real ones from OBDX.
+  'loans.list': () => SAMPLE_LOANS,
+  'loans.summary': () => ({ count: SAMPLE_LOANS.length, outstanding: 1640000, sanctioned: 2500000, currency: 'INR', currencies: ['INR'] }),
+  'loan.detail': () => SAMPLE_LOAN_DETAIL,
+  'loan.outstanding': () => ({ outstanding: 1640000, principal: 1580000, currency: 'INR' }),
+  'loan.repay.accounts': () => [
+    { id: 's1', name: 'Sample Savings', number: '•••• 1234', subtitle: '•••• 1234 · INR 125,000.00', balance: 125000, currency: 'INR' },
+    { id: 's2', name: 'Sample Current', number: '•••• 5678', subtitle: '•••• 5678 · INR 48,250.50', balance: 48250.5, currency: 'INR' },
+  ],
+};
+const SAMPLE_LOANS = [
+  { id: 'l1', name: 'Sample Home Loan', number: '•••• 9012', type: 'Sample Home Loan', status: 'ACTIVE', outstanding: 1640000, sanctioned: 2500000, currency: 'INR' },
+];
+const SAMPLE_LOAN_DETAIL = {
+  ...SAMPLE_LOANS[0], interestRate: 8.4, nextInstallment: 21540, nextDueDate: '2026-12-05', maturityDate: '2042-04-01',
+  openingDate: '2022-04-01', installmentsPaid: 55, installmentsDue: 185, tenureMonths: 240, repaymentMode: 'Standing instruction',
 };
 // CONTRACT-OBDX §1, §5, §6: data sources and journey tasks run in the app,
 // against OBDX. `sources` above stays only for the console preview's sample data.
@@ -185,6 +202,8 @@ C.post('/auth/login', (req, res) => {
 });
 
 C.get('/widgets', staffAuth(), (req, res) => res.json(store.get().widgets));
+// The journey tasks the app runs, with sample outcomes for the journey walk-through (CONTRACT-OBDX §5).
+C.get('/tasks', staffAuth(), (req, res) => res.json(require('./tasks').TASK_CATALOG));
 C.post('/widgets', staffAuth('admin'), (req, res) => {
   const w = req.body || {};
   if (!w.type || !w.major || !w.props) return fail(res, 400, 'INVALID', 'type, major and props are required');
@@ -200,17 +219,26 @@ function itemSummary(kind, item) {
   const db = store.get();
   const live = db.active.snapshot[kind] && db.active.snapshot[kind][item.id];
   const latest = item.versions[item.versions.length - 1];
-  const dirty = !latest || JSON.stringify(strip(latest.json)) !== JSON.stringify(strip(item.draft.json));
+  // "Unreleased changes" = the draft differs from what is LIVE (not from the
+  // newest version: after a rollback those are different).
+  const base = liveVersionOf(kind, item);
+  const dirty = !base || JSON.stringify(strip(base.json)) !== JSON.stringify(strip(item.draft.json));
   return { id: item.id, title: item.draft.json.title || item.draft.json.brandName || item.id, liveVersion: live || null, latestVersion: latest ? latest.version : null, hasDraftChanges: dirty, updatedBy: item.draft.updatedBy, updatedAt: item.draft.updatedAt };
 }
 const strip = (j) => { const c = { ...j }; delete c.version; return c; };
+// The version of an item that is live now (null when it is not live).
+function liveVersionOf(kind, item) {
+  const snap = store.get().active.snapshot[kind];
+  const live = snap && snap[item.id];
+  return (live && item.versions.find(v => v.version === live)) || null;
+}
 
 for (const [plural, kind] of Object.entries(KINDS)) {
   C.get(`/${plural}`, staffAuth(), (req, res) => res.json(Object.values(store.get().items[kind]).map(i => itemSummary(kind, i))));
   C.get(`/${plural}/:id`, staffAuth(), (req, res) => {
     const item = store.get().items[kind][req.params.id];
     if (!item) return fail(res, 404, 'NOT_FOUND', 'Not found');
-    res.json({ ...itemSummary(kind, item), draft: item.draft.json, versions: item.versions.map(v => ({ version: v.version, publishedAt: v.publishedAt, releaseNo: v.releaseNo })) });
+    res.json({ ...itemSummary(kind, item), draft: item.draft.json, versions: item.versions.map(v => ({ version: v.version, publishedAt: v.publishedAt, releaseNo: v.releaseNo, note: (store.get().releases.find(r => r.no === v.releaseNo) || {}).note || '' })) });
   });
   C.put(`/${plural}/:id`, staffAuth('designer', 'admin'), (req, res) => {
     const db = store.get();
@@ -223,6 +251,54 @@ for (const [plural, kind] of Object.entries(KINDS)) {
     item.draft = { json, updatedBy: req.staff.username, updatedAt: new Date().toISOString() };
     store.audit(req.staff.username, 'DRAFT_SAVED', `${kind}:${req.params.id}`);
     res.json({ ok: true, warnings: errors, ...itemSummary(kind, item) });
+  });
+  // Discard draft changes: the draft goes back to the version that is live
+  // (or, when it is not live, the newest released one). Nothing live changes.
+  C.post(`/${plural}/:id/discard`, staffAuth('designer', 'admin'), (req, res) => {
+    const item = store.get().items[kind][req.params.id];
+    if (!item) return fail(res, 404, 'NOT_FOUND', 'Not found');
+    const back = liveVersionOf(kind, item) || item.versions[item.versions.length - 1];
+    if (!back) return fail(res, 409, 'NEVER_RELEASED', 'This has never been released, so there is no released version to go back to.');
+    item.draft = { json: JSON.parse(JSON.stringify(back.json)), updatedBy: req.staff.username, updatedAt: new Date().toISOString() };
+    store.audit(req.staff.username, 'DRAFT_DISCARDED', `${kind}:${req.params.id}`, { backTo: back.version });
+    res.json({ ok: true, ...itemSummary(kind, item) });
+  });
+  // Delete a draft that was never released (e.g. a journey created by
+  // mistake). Released items keep their history (old releases and rollbacks
+  // point to it), so they cannot be deleted. Refused while another draft
+  // still uses it, or while a pending release contains it.
+  C.delete(`/${plural}/:id`, staffAuth('designer', 'admin'), (req, res) => {
+    const db = store.get();
+    const item = db.items[kind][req.params.id];
+    if (!item) return fail(res, 404, 'NOT_FOUND', 'Not found');
+    if (item.versions.length) return fail(res, 409, 'RELEASED', 'This has been released, so it cannot be deleted (releases and rollbacks refer to it).');
+    if (db.releases.some(r => r.status === 'PENDING' && (r.changes || []).some(c => c.kind === kind && c.id === item.id))) return fail(res, 409, 'IN_PENDING_RELEASE', 'A release awaiting approval contains it. Reject that release first.');
+    const key = { screen: ['screen'], journey: ['journey'], theme: ['theme'] }[kind];
+    const users = [];
+    if (key) {
+      const uses = (node) => {
+        if (!node || typeof node !== 'object') return false;
+        if (Array.isArray(node)) return node.some(uses);
+        if (key.some(k => node[k] === item.id) && (kind !== 'screen' || node.type === 'navigate' || !node.type)) return true;
+        return Object.values(node).some(uses);
+      };
+      for (const k of Object.keys(db.items)) for (const other of Object.values(db.items[k])) if (!(k === kind && other.id === item.id) && uses(other.draft.json)) users.push(`${k}:${other.id}`);
+    }
+    if (users.length) return fail(res, 409, 'IN_USE', `Still used by ${users.join(', ')}. Remove those references first.`);
+    delete db.items[kind][item.id];
+    store.audit(req.staff.username, 'DRAFT_DELETED', `${kind}:${item.id}`);
+    res.json({ ok: true });
+  });
+  // Load an earlier released version into the draft (this item only; nothing
+  // live changes). It goes live through a normal release, as a new version.
+  C.post(`/${plural}/:id/restore`, staffAuth('designer', 'admin'), (req, res) => {
+    const item = store.get().items[kind][req.params.id];
+    if (!item) return fail(res, 404, 'NOT_FOUND', 'Not found');
+    const v = item.versions.find(x => x.version === Number((req.body || {}).version));
+    if (!v) return fail(res, 404, 'NOT_FOUND', 'No such version');
+    item.draft = { json: JSON.parse(JSON.stringify(v.json)), updatedBy: req.staff.username, updatedAt: new Date().toISOString() };
+    store.audit(req.staff.username, 'DRAFT_RESTORED', `${kind}:${req.params.id}`, { from: v.version });
+    res.json({ ok: true, warnings: validateItem(kind, v.json), ...itemSummary(kind, item) });
   });
 }
 
@@ -247,7 +323,9 @@ C.post('/preview', staffAuth(), wrap(async (req, res) => {
   const json = req.body.json || (db.items.screen[req.body.screenId] || {}).draft?.json;
   if (!json) return fail(res, 404, 'NOT_FOUND', 'Screen not found');
   const screen = resolver.resolveScreen(json.id, c, { json });
-  const data = { customer: await adapter.customerProfile(c) };
+  // `{{args.…}}`: what the screen is opened with — the sample loan (`l1`) for
+  // the loan screens, unless the console sends its own.
+  const data = { customer: await adapter.customerProfile(c), args: req.body.args || { id: 'l1' } };
   for (const [alias, d] of Object.entries(json.data || {})) if (sources[d.source]) data[alias] = await sources[d.source](c);
   const asg = resolver.resolveAssignment(c, null);
   const themeId = req.body.themeId || asg.theme || 'default';
@@ -264,7 +342,7 @@ function pendingChanges() {
   }
   return changes;
 }
-C.get('/changes', staffAuth(), (req, res) => res.json(pendingChanges().map(({ kind, id, by }) => ({ kind, id, by }))));
+C.get('/changes', staffAuth(), (req, res) => res.json(pendingChanges().map(({ kind, id, by }) => ({ kind, id, by, released: !!(store.get().items[kind][id] || { versions: [] }).versions.length }))));
 C.get('/releases', staffAuth(), (req, res) => res.json([...store.get().releases].reverse().map(r => ({ ...r, changes: r.changes.map(({ kind, id, by }) => ({ kind, id, by })) }))));
 
 C.post('/releases', staffAuth('maker', 'admin'), (req, res) => {
