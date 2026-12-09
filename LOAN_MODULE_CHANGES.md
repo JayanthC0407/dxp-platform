@@ -305,3 +305,55 @@ Example: the flow without a review page (form → validate → submit → OTP �
 ### When changes reach the app
 After the release is approved, the app picks up the new journey on its next manifest refresh. A journey already in progress finishes on the version it started with. Payments are real OBDX calls, so the loan's outstanding and transaction history change in OBDX (not yet verified against a live OBDX).
 
+
+---
+
+## 8. Home on web with the Studio: two columns and the segment section (8 Dec 2026)
+
+**Problem:** with the Studio connected, the web Home was one long column, and segment customers lost their banner and cards. Without the Studio, Home was correct.
+
+**Causes:**
+- When `home` is published with `"layout": "full"`, the app hands its whole body to the Studio's screen. The segment section was only drawn in the native layout.
+- The Studio's `home` was a plain `Column`. The app already had a two-column `Grid` block, but the Studio's widget registry didn't list it.
+
+**Changes:**
+
+| Where | File | Change |
+|---|---|---|
+| App | `lib/src/view/screens/retail/home_dashboard_screen.dart` | With a Studio Home, the segment section (banner and cards) is drawn above the Studio's body on web and mobile, as in the native Home |
+| Studio | `backend/src/seed.js` | `Grid` block in the registry (`gap`, `collapseBelow`). The seeded `home` is a flat `Grid` of independent cards in pairs (accounts, spendings, recent transactions, loans, quick links, offers), then the banner and quick actions full width |
+| Studio | `backend/public/shared/renderer.js` | The console simulator draws a `Grid` as one column, as the app does on a phone |
+| Studio | `backend/public/console/app.js` | Screen builder: the outline labels a Grid's children **(left)**, **(right)** or **(full width)** and shows each AppWidget's name; a card directly in a Grid has **Move to right column → / ← Move to left column** (swaps it with the card beside it) and a **Full width** checkbox; **Wide (web)** previews the screen at web width, scaled to fit the panel so the whole screen shows |
+| Studio | `backend/public/console/console.css` | Wide preview frame; the preview panel no longer cuts off the left side |
+| Studio | `backend/scripts/home-two-columns.js` (new) | For an existing Studio: registers `Grid` and saves `home` as a **draft**: a flat Grid of independent cards, ordered so they land where the native web Home has them (accounts, recent transactions, quick links left; spendings, loans, cards, offers right; anything else left), with banners and quick actions as full-width rows at the end. Works on a `Column` Home, a flat `Grid` Home, or a Grid whose cards were grouped into left/right Columns (it ungroups them). A second run skips |
+
+**How the Grid lays out:** every card is its own child. On web they fill the screen left to right, two per row: 1st left, 2nd right, 3rd left … Each column stacks at its own height (a short card is never stretched). A full-width child takes a whole row, and the alternation starts again after it, so put full-width rows after the cards. Below 920 px wide it is one column, in the order of the children.
+```
+Grid
+├─ AppWidget retail-accounts               (left)
+├─ AppWidget spend-summary                 (right)
+├─ AppWidget recent-account-transactions   (left)
+├─ AppWidget loan-summary                  (right)
+├─ AppWidget quick-links                   (left)
+├─ Banner                                  (full width)
+└─ QuickActions                            (full width)
+```
+
+**Designing it in the builder:** tick **Wide (web)** to see both columns. Select the Grid and add a widget from the palette; it goes to the end (or after the selected card). Select a card and use **Move to right column / left column** to swap it with the card beside it, or ↑ ↓ to move it through the order. Tick **Full width** for a card that should span both columns. Earlier drafts grouped the cards into a left and a right `Column`; that still renders, but the script now ungroups them so each card can be moved on its own.
+
+**Apply to an existing Studio (local or server):**
+```bash
+cd backend
+BASE=http://127.0.0.1:8090 ADMIN_USER=admin ADMIN_PASSWORD='<admin password>' node scripts/home-two-columns.js
+```
+Then, in the console: **Screens → home** (check the order; use ↑ ↓ to choose what sits left and right), **Releases → Submit** (maker), **Approve** (checker).
+
+**Needs the new app build:** the segment section fix is app code. The Grid block was already in the app's pack (`minakshi_dxp`).
+
+**Checked:**
+- A fresh seed's `home` is a flat `Grid` and passes validation.
+- On a copy of the local database (Home draft grouped into left/right Columns), the script made a flat draft: retail-accounts, spend-summary, recent-account-transactions, loan-summary, quick-links, Banner (full), QuickActions (full). A second run skipped it.
+- In the builder at 1600 px: the Wide (web) preview showed the whole screen inside the panel (scale 0.6); at narrow widths it scales down instead of being cut off. Selecting spend-summary (right) and pressing ← Move to left column swapped it with retail-accounts.
+- App tests (`dxp_test`, `customer_segment_test`, Home tests): 87/87 pass.
+
+**Not yet checked:** the deployed web app with a segment user, after the release.

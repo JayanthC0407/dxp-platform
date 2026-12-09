@@ -110,9 +110,17 @@ async function screensList() {
     } }, 'New screen')) : null);
 }
 
+// Grid (two columns on web, like the app's Home): its children go left, right, left …, and a "span": "full" child
+// crosses both and starts a new row. A side is usually a Column holding that side's widgets.
+function gridSides(grid) {
+  let left = true;
+  return (grid.children || []).map(c => { if (c.span === 'full') { left = true; return 'full'; } const s = left ? 'left' : 'right'; left = !left; return s; });
+}
+const sideColumn = () => ({ type: 'Column', props: { padding: 0, gap: 20 }, children: [] });
+
 async function screenBuilder(id) {
   const [item, customers, screensL, journeysL] = await Promise.all([api('/screens/' + id), api('/customers'), api('/screens'), api('/journeys')]);
-  const B = { json: item.draft, sel: 'root', customer: customers[0] && customers[0].id, asCustomer: false, warnings: [], dirty: false, preview: null };
+  const B = { json: item.draft, sel: 'root', customer: customers[0] && customers[0].id, asCustomer: false, warnings: [], dirty: false, preview: null, wide: false };
   const byType = Object.fromEntries(S.widgets.map(w => [w.type, w]));
   const el = h('div', {});
   const stage = h('div', { class: 'stage' }), insp = h('div', { class: 'insp card' }), header = h('div', {});
@@ -128,6 +136,7 @@ async function screenBuilder(id) {
     header.replaceChildren(h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => go('screens') }, '‹ Screens'), h('h1', { style: { margin: 0 } }, `Screen: ${id}`), item.liveVersion ? tag('live v' + item.liveVersion, 'ok') : tag('not live', 'warn'), B.dirty ? tag('unsaved', 'warn') : null, h('span', { class: 'sp' }),
       h('label', { class: 'row muted' }, 'Preview as', h('select', { style: { width: '200px' }, onchange: (e) => { B.customer = e.target.value; refreshPreview(); } }, customers.map(c => h('option', { value: c.id, selected: c.id === B.customer }, `${c.name} (${c.segment})`)))),
       h('label', { class: 'row muted' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: B.asCustomer, onchange: (e) => { B.asCustomer = e.target.checked; drawStage(); } }), 'As customer sees it'),
+      S.flutter ? h('label', { class: 'row muted', title: 'Preview at web width (two-column Grids show side by side)' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: B.wide, onchange: (e) => { B.wide = e.target.checked; drawStage(); } }), 'Wide (web)') : null,
       has('designer', 'admin') ? h('button', { class: 'btn pri', onclick: save }, 'Save draft') : null),
     ...(B.warnings.length ? [h('div', { class: 'err' }, h('b', {}, 'Validation: '), B.warnings.join(' · '))] : []));
   }
@@ -135,10 +144,25 @@ async function screenBuilder(id) {
     try { const r = await api('/screens/' + id, { method: 'PUT', body: { json: B.json } }); B.warnings = r.warnings || []; B.dirty = false; drawHeader(); toast(B.warnings.length ? 'Saved with warnings' : 'Draft saved. Submit a release to publish.'); }
     catch (e) { toast(e.message); }
   }
+  // Wide (web) preview: the app renders at 1100 px and is scaled down to whatever width the stage has,
+  // so the whole screen (left side included) is always visible.
+  function fitWide() {
+    const ph = stage.querySelector('.phone'); if (!ph) return;
+    const scr = ph.querySelector('.scr');
+    ph.classList.toggle('wide', B.wide);
+    if (!B.wide) { ph.style.width = ph.style.height = scr.style.transform = ''; return; }
+    const avail = stage.clientWidth - 28 - 16;   // stage padding, phone padding
+    const s = Math.max(0.1, Math.min(0.6, avail / 1100));
+    scr.style.transform = `scale(${s})`;
+    ph.style.width = Math.floor(1100 * s + 16) + 'px';
+    ph.style.height = Math.floor(766 * s + 16) + 'px';
+  }
+  new ResizeObserver(() => { if (B.wide) fitWide(); }).observe(stage);
   const fp = S.flutter ? flutterPreview({ onSelect: (p) => { B.sel = p; drawInspector(); drawStage(); } }) : null;
   function drawStage() {
     if (fp) {
       if (!stage.contains(fp.frame)) stage.replaceChildren(h('div', { class: 'phone' }, h('div', { class: 'scr' }, fp.frame)), h('p', { class: 'muted', style: { fontSize: '12px' } }, 'Live preview runs the real Flutter runtime. Click an element to select it; switch on "As customer sees it" for the resolved screen.'));
+      fitWide();
       if (B.preview) fp.send({ screen: B.asCustomer ? B.preview.screen : B.json, data: B.preview.data, theme: B.preview.theme, selected: B.sel, design: !B.asCustomer });
       return;
     }
@@ -178,7 +202,7 @@ async function screenBuilder(id) {
     const node = nodeAt(B.json.root, B.sel);
     const w = node && byType[node.type];
     const tree = h('div', { class: 'tree' });
-    const walk = (n, p, d) => { tree.append(h('div', { class: p === B.sel ? 'on' : '', style: { paddingLeft: 6 + d * 12 + 'px' }, onclick: () => { B.sel = p; drawStage(); drawInspector(); } }, n.type, n.visibleIf ? ' ◐' : '', n.props && n.props.text ? h('span', { class: 'muted' }, '  ' + String(n.props.text).slice(0, 22)) : n.props && n.props.label ? h('span', { class: 'muted' }, '  ' + n.props.label) : null)); (n.children || []).forEach((c, i) => walk(c, `${p}.${i}`, d + 1)); };
+    const walk = (n, p, d, side) => { tree.append(h('div', { class: p === B.sel ? 'on' : '', style: { paddingLeft: 6 + d * 12 + 'px' }, onclick: () => { B.sel = p; drawStage(); drawInspector(); } }, n.type, side ? h('b', { class: 'gside' }, side === 'full' ? ' (full width)' : ` (${side})`) : null, n.visibleIf ? ' ◐' : '', n.props && n.props.name ? h('span', { class: 'muted' }, '  ' + n.props.name) : n.props && n.props.text ? h('span', { class: 'muted' }, '  ' + String(n.props.text).slice(0, 22)) : n.props && n.props.label ? h('span', { class: 'muted' }, '  ' + n.props.label) : null)); const sides = n.type === 'Grid' ? gridSides(n) : []; (n.children || []).forEach((c, i) => walk(c, `${p}.${i}`, d + 1, sides[i])); };
     walk(B.json.root, 'root', 0);
     const fields = [];
     if (node && w) {
@@ -199,6 +223,38 @@ async function screenBuilder(id) {
           h('select', { class: 'sm', style: { width: '48%' }, onchange: (e) => { if (!e.target.value) return; node.on = { ...(node.on || {}), tap: { type: 'navigate', screen: e.target.value } }; changed(); } }, h('option', { value: '' }, 'navigate to…'), screensL.map(s => h('option', { value: s.id }, s.id))),
           h('select', { class: 'sm', style: { width: '48%' }, onchange: (e) => { if (!e.target.value) return; node.on = { ...(node.on || {}), tap: { type: 'startJourney', journey: e.target.value } }; changed(); } }, h('option', { value: '' }, 'start journey…'), journeysL.map(s => h('option', { value: s.id }, s.id)))));
       fields.push(jsonField('Visible if (entitlement / segment)', node.visibleIf, (v) => { if (v) node.visibleIf = v; else delete node.visibleIf; changed(); }, 2));
+      // Inside a Grid: this block may cross both columns (on wide screens; phones show one column anyway).
+      const parent = B.sel !== 'root' ? nodeAt(B.json.root, parentPath(B.sel)) : null;
+      if (parent && parent.type === 'Grid') {
+        fields.push(h('label', { class: 'f row' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: node.span === 'full', onchange: (e) => { if (e.target.checked) node.span = 'full'; else delete node.span; changed(); } }), 'Full width (both columns on web)'));
+        // A card directly in the Grid: swap it with its neighbour in the same row to change sides.
+        const i = Number(B.sel.split('.').pop()), sides = gridSides(parent), side = sides[i];
+        const j = side === 'left' ? i + 1 : side === 'right' ? i - 1 : -1;
+        const canSwap = j >= 0 && j < parent.children.length && sides[j] === (side === 'left' ? 'right' : 'left');
+        if (side === 'left' || side === 'right') fields.push(h('div', { class: 'row', style: { margin: '6px 0 10px' } }, h('span', { class: 'muted', style: { fontSize: '12px' } }, `On web: ${side} column.`),
+          h('button', { class: 'btn sm', disabled: !canSwap, title: canSwap ? 'Swap with the card beside it' : 'Nothing beside it in this row', onclick: () => { [parent.children[i], parent.children[j]] = [parent.children[j], parent.children[i]]; B.sel = `${parentPath(B.sel)}.${j}`; changed(); } }, side === 'left' ? 'Move to right column →' : '← Move to left column')));
+      }
+      if (node.type === 'Grid') fields.push(h('div', { class: 'muted', style: { fontSize: '12px', margin: '4px 0 8px' } }, 'On web: cards fill the screen left to right, two per row (1st left, 2nd right, 3rd left …). A full-width card takes a whole row. Use ↑ ↓ to reorder, or select a card and use "Move to right/left column". Phones show one column in this order.'));
+      // A widget inside a Grid side: move it to the other side of the same row.
+      const gp = parent && parentPath(B.sel) !== 'root' ? parentPath(parentPath(B.sel)) : null;
+      const grid = gp !== null && parent.type === 'Column' ? nodeAt(B.json.root, gp) : null;
+      if (grid && grid.type === 'Grid') {
+        const ci = Number(parentPath(B.sel).split('.').pop()), sides = gridSides(grid), side = sides[ci];
+        const otherIdx = side === 'left' ? ci + 1 : side === 'right' ? ci - 1 : -1;
+        const target = otherIdx >= 0 && sides[otherIdx] === (side === 'left' ? 'right' : 'left') ? grid.children[otherIdx] : null;
+        const moveTo = () => {
+          let dest = target;
+          if (!dest) { dest = sideColumn(); grid.children.splice(side === 'left' ? ci + 1 : ci, 0, dest); }
+          const i = Number(B.sel.split('.').pop());
+          const [moved] = parent.children.splice(i, 1);
+          dest.children = dest.children || [];
+          dest.children.push(moved);
+          const di = grid.children.indexOf(dest);
+          B.sel = `${gp}.${di}.${dest.children.length - 1}`; changed();
+        };
+        if (side === 'left' || side === 'right') fields.push(h('div', { class: 'row', style: { margin: '6px 0 10px' } }, h('span', { class: 'muted', style: { fontSize: '12px' } }, `On web: ${side} side.`),
+          h('button', { class: 'btn sm', onclick: moveTo }, side === 'left' ? 'Move to right side →' : '← Move to left side')));
+      }
     }
     insp.replaceChildren(
       h('div', { class: 'row' }, h('b', {}, node ? node.type : ''), h('span', { class: 'sp' }), h('button', { class: 'btn sm', onclick: () => move(-1) }, '↑'), h('button', { class: 'btn sm', onclick: () => move(1) }, '↓'), h('button', { class: 'btn sm', onclick: dup }, 'Duplicate'), h('button', { class: 'btn sm dan', onclick: remove }, 'Delete')),
