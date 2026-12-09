@@ -3,6 +3,9 @@ const ACTIONS = ['navigate', 'back', 'startJourney', 'next', 'finish', 'cancelJo
 // CONTRACT-OBDX §7: the Demo Bank app's route table for obdx-1. Keep in step with the app.
 const NATIVE_ROUTES = ['/home', '/transfer', '/accounts', '/accounts/loans', '/accounts/term-deposits', '/cards/credit', '/bills'];
 // CONTRACT-OBDX §6: data sources the app resolves (against OBDX). Keep in step with the app.
+// Where a journey's declared answers may go (CONTRACT-OBDX §5.1). 'insights' = a JOURNEY_ANSWER
+// event shown in the console. Add 'obdx' here once the app's tasks send answers to OBDX.
+const ANSWER_DESTINATIONS = ['insights'];
 const DATA_SOURCES = ['customer.profile', 'accounts.list', 'txn.history', 'cards.list', 'payees.list'];
 // CONTRACT-OBDX §2, §3: a minimum app version is a plain x.y.z.
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -30,6 +33,7 @@ function checkScreen(json, widgets, refs) {
   const byType = Object.fromEntries(widgets.map(w => [w.type, w]));
   const walk = (n, path) => {
     if (!n || typeof n !== 'object') return errors.push(`${path}: node must be an object`);
+    if (n.span !== undefined && n.span !== 'full') errors.push(`${path}: span must be "full" (or left out)`);
     const minV = n.visibleIf && n.visibleIf.minAppVersion;
     if (minV !== undefined && !VERSION.test(String(minV))) errors.push(`${path}: visibleIf.minAppVersion "${minV}" must look like 1.2.3`);
     const w = byType[n.type];
@@ -70,6 +74,45 @@ function checkJourney(json, refs) {
       if (!into.length || into.some(([, x]) => !x.screen)) errors.push(`step "${name}": a submit task must be preceded by a review screen`);
     }
   }
+  if (json.answers !== undefined) checkAnswers(json, refs, errors);
+  return errors;
+}
+
+// Declared answers (CONTRACT-OBDX §5.1): fixed choices only, sent where allowed, and asked by a
+// SelectList on one of the journey's screens whose items are exactly those choices.
+function checkAnswers(json, refs, errors) {
+  if (!json.answers || typeof json.answers !== 'object' || Array.isArray(json.answers)) return errors.push('answers: must be an object keyed by field');
+  const code = /^[a-z0-9_]{1,40}$/;
+  const selects = [];
+  const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.type === 'SelectList') selects.push(n); (n.children || []).forEach(walk); };
+  for (const s of Object.values(json.steps)) if (s.screen && refs.screenJson) { const doc = refs.screenJson(s.screen); if (doc) walk(doc.root); }
+  for (const [field, a] of Object.entries(json.answers)) {
+    const at = `answers.${field}`;
+    if (!/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(field)) errors.push(`${at}: field name must be letters, digits or _`);
+    if (!a || typeof a !== 'object') { errors.push(`${at}: must be an object`); continue; }
+    if (typeof a.label !== 'string' || !a.label.trim() || a.label.length > 80) errors.push(`${at}.label: required, up to 80 characters`);
+    const ch = Array.isArray(a.choices) ? a.choices : [];
+    if (ch.length < 2 || ch.length > 30) errors.push(`${at}.choices: give 2 to 30 choices`);
+    const ids = ch.map(c => c && c.id);
+    ch.forEach((c, i) => {
+      if (!c || !code.test(c.id || '')) errors.push(`${at}.choices[${i}].id: lower-case letters, digits or _ (up to 40)`);
+      if (!c || typeof c.name !== 'string' || !c.name.trim()) errors.push(`${at}.choices[${i}].name: required`);
+    });
+    if (new Set(ids).size !== ids.length) errors.push(`${at}.choices: ids must be unique`);
+    const send = Array.isArray(a.send) ? a.send : [];
+    if (!send.length) errors.push(`${at}.send: say where it goes (${ANSWER_DESTINATIONS.join(', ')})`);
+    for (const d of send) if (!ANSWER_DESTINATIONS.includes(d)) errors.push(`${at}.send: "${d}" is not one of ${ANSWER_DESTINATIONS.join(', ')}`);
+    if (!refs.screenJson) continue;
+    const asked = selects.filter(n => (n.props || {}).field === field);
+    if (!asked.length) { errors.push(`${at}: no SelectList with field "${field}" on this journey's screens`); continue; }
+    for (const n of asked) {
+      const items = (n.props || {}).items;
+      const key = (n.props || {}).valueKey || 'id';
+      if (!Array.isArray(items)) { errors.push(`${at}: its SelectList must list the choices itself (not a data binding)`); continue; }
+      const got = items.map(it => it && it[key]);
+      if (got.length !== ids.length || got.some(v => !ids.includes(v))) errors.push(`${at}: the SelectList's items must be exactly the declared choices (${ids.join(', ')})`);
+    }
+  }
   return errors;
 }
 
@@ -81,4 +124,4 @@ function checkTheme(json) {
   return errors;
 }
 
-module.exports = { checkScreen, checkJourney, checkTheme, ACTIONS, NATIVE_ROUTES, DATA_SOURCES };
+module.exports = { checkScreen, checkJourney, checkTheme, ACTIONS, NATIVE_ROUTES, DATA_SOURCES, ANSWER_DESTINATIONS };

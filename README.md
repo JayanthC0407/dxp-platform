@@ -12,6 +12,8 @@ Fork of the DXP prototype backend and console, changed to the
 | Data sources | A screen's `data` must name a source the app provides (`DATA_SOURCES` in `src/validate.js`), checked at publish |
 | `minAppVersion` | On a screen or in a block's `visibleIf`: apps older than that version (sent at the handshake) do not receive it (`src/resolver.js`). The console preview sees everything |
 | Seed | Demo Bank screens: `home` (the whole Retail Home body, `layout: full`, starting as today's Home), `offers`, `my_money`; menu entries Offers and My money |
+| `Grid` | New palette entry: two columns like the app's web Home; `"span": "full"` on a child crosses both; one column on phones. The seed Home uses it |
+| Built-in widgets | On every start the built-in palette entries in `src/seed.js` are added or updated in the data file (custom ones untouched), so a platform update brings new blocks without a reset |
 | `AppWidget` | New palette entry: places one of the app's own Home widgets by name (`APP_WIDGETS` in `src/seed.js`, checked at publish) |
 | Studio preview | `public/app` is the Demo Bank app's own preview build (`scripts/build_dxp_preview.sh` in the app repo); the prototype's is in `public/app_prototype` |
 | CORS | Allows `If-None-Match` and `X-DXP-App-Key`; exposes `ETag` |

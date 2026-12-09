@@ -1,6 +1,6 @@
 {
  "meta": {
-  "seededAt": "2026-11-20T06:52:45.660Z"
+  "seededAt": "2026-11-20T07:11:22.501Z"
  },
  "widgets": [
   {
@@ -471,6 +471,26 @@
    "version": "1.0.0",
    "minRuntime": "1.0.0",
    "status": "active"
+  },
+  {
+   "type": "Grid",
+   "major": 1,
+   "category": "Layout",
+   "container": true,
+   "events": [],
+   "props": {
+    "gap": {
+     "type": "number",
+     "default": 20
+    },
+    "collapseBelow": {
+     "type": "number",
+     "default": 920
+    }
+   },
+   "version": "1.0.0",
+   "minRuntime": "1.0.0",
+   "status": "active"
   }
  ],
  "items": {
@@ -484,10 +504,10 @@
       "layout": "full",
       "data": {},
       "root": {
-       "type": "Column",
+       "type": "Grid",
        "props": {
-        "padding": 0,
-        "gap": 16
+        "gap": 20,
+        "collapseBelow": 920
        },
        "children": [
         {
@@ -497,7 +517,14 @@
          }
         },
         {
+         "type": "AppWidget",
+         "props": {
+          "name": "spend-summary"
+         }
+        },
+        {
          "type": "Banner",
+         "span": "full",
          "props": {
           "title": "Personal loans made simple",
           "text": "See your loans and what you can borrow.",
@@ -513,6 +540,7 @@
         },
         {
          "type": "QuickActions",
+         "span": "full",
          "props": {
           "items": [
            {
@@ -559,12 +587,6 @@
         {
          "type": "AppWidget",
          "props": {
-          "name": "spend-summary"
-         }
-        },
-        {
-         "type": "AppWidget",
-         "props": {
           "name": "loan-summary"
          }
         },
@@ -581,15 +603,14 @@
          }
         }
        ]
-      },
-      "version": 1
+      }
      },
-     "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedBy": "maker",
+     "updatedAt": "2026-11-20T11:47:54.933Z"
     },
     "versions": [
      {
-      "version": 2,
+      "version": 1,
       "json": {
        "id": "home",
        "title": "Home",
@@ -606,6 +627,60 @@
           "type": "AppWidget",
           "props": {
            "name": "retail-accounts"
+          }
+         },
+         {
+          "type": "Banner",
+          "props": {
+           "title": "Personal loans made simple",
+           "text": "See your loans and what you can borrow.",
+           "tone": "promo",
+           "icon": "gift"
+          },
+          "on": {
+           "tap": {
+            "type": "nativeRoute",
+            "route": "/accounts/loans"
+           }
+          }
+         },
+         {
+          "type": "QuickActions",
+          "props": {
+           "items": [
+            {
+             "label": "Accounts",
+             "icon": "wallet",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/accounts"
+             }
+            },
+            {
+             "label": "Transfer",
+             "icon": "send",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/transfer"
+             }
+            },
+            {
+             "label": "Cards",
+             "icon": "card",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/cards/credit"
+             }
+            },
+            {
+             "label": "Offers",
+             "icon": "star",
+             "action": {
+              "type": "navigate",
+              "screen": "offers"
+             }
+            }
+           ]
           }
          },
          {
@@ -640,205 +715,123 @@
          }
         ]
        },
-       "version": 2
-      },
-      "publishedAt": "2026-11-17T16:50:19.015Z",
-      "releaseNo": 2
-     },
-     {
-      "version": 3,
-      "json": {
-       "id": "home",
-       "title": "Home",
-       "layout": "full",
-       "data": {},
-       "root": {
-        "type": "Column",
-        "props": {
-         "padding": 0,
-         "gap": 16
-        },
-        "children": [
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "retail-accounts"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "recent-account-transactions"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "loan-summary"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "quick-links"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "offers"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "credit-card"
-          }
-         }
-        ]
-       },
-       "version": 3
-      },
-      "publishedAt": "2026-11-17T16:55:16.115Z",
-      "releaseNo": 3
-     },
-     {
-      "version": 4,
-      "json": {
-       "id": "home",
-       "title": "Home",
-       "layout": "full",
-       "data": {},
-       "root": {
-        "type": "Column",
-        "props": {
-         "padding": 0,
-         "gap": 16
-        },
-        "children": [
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "retail-accounts"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "recent-account-transactions"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "loan-summary"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "quick-links"
-          }
-         },
-         {
-          "type": "Text",
-          "props": {
-           "text": "testing"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "offers"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "credit-card"
-          }
-         }
-        ]
-       },
-       "version": 4
-      },
-      "publishedAt": "2026-11-18T05:14:15.902Z",
-      "releaseNo": 4
-     },
-     {
-      "version": 5,
-      "json": {
-       "id": "home",
-       "title": "Home",
-       "layout": "full",
-       "data": {
-        "accounts": {
-         "source": "accounts.list"
-        }
-       },
-       "root": {
-        "type": "Column",
-        "props": {
-         "padding": 0,
-         "gap": 16
-        },
-        "children": [
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "retail-accounts"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "recent-account-transactions"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "loan-summary"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "quick-links"
-          }
-         },
-         {
-          "type": "Text",
-          "props": {
-           "text": "testing"
-          }
-         },
-         {
-          "type": "AccountList",
-          "props": {},
-          "bind": {
-           "items": "accounts"
-          },
-          "on": {}
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "offers"
-          }
-         },
-         {
-          "type": "AppWidget",
-          "props": {
-           "name": "credit-card"
-          }
-         }
-        ]
-       },
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
+     },
+     {
+      "version": 2,
+      "json": {
+       "id": "home",
+       "title": "Home",
+       "layout": "full",
+       "data": {},
+       "root": {
+        "type": "Grid",
+        "props": {
+         "gap": 20,
+         "collapseBelow": 920
+        },
+        "children": [
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "retail-accounts"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "spend-summary"
+          }
+         },
+         {
+          "type": "Banner",
+          "span": "full",
+          "props": {
+           "title": "Personal loans made simple",
+           "text": "See your loans and what you can borrow.",
+           "tone": "promo",
+           "icon": "gift"
+          },
+          "on": {
+           "tap": {
+            "type": "nativeRoute",
+            "route": "/accounts/loans"
+           }
+          }
+         },
+         {
+          "type": "QuickActions",
+          "span": "full",
+          "props": {
+           "items": [
+            {
+             "label": "Accounts",
+             "icon": "wallet",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/accounts"
+             }
+            },
+            {
+             "label": "Transfer",
+             "icon": "send",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/transfer"
+             }
+            },
+            {
+             "label": "Cards",
+             "icon": "card",
+             "action": {
+              "type": "nativeRoute",
+              "route": "/cards/credit"
+             }
+            },
+            {
+             "label": "Offers",
+             "icon": "star",
+             "action": {
+              "type": "navigate",
+              "screen": "offers"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "recent-account-transactions"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "loan-summary"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "quick-links"
+          }
+         },
+         {
+          "type": "AppWidget",
+          "props": {
+           "name": "offers"
+          }
+         }
+        ]
+       },
+       "version": 2
+      },
+      "publishedAt": "2026-11-20T11:47:57.317Z",
+      "releaseNo": 2
      }
     ]
    },
@@ -913,7 +906,7 @@
       "version": 1
      },
      "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedAt": "2026-11-20T07:11:22.501Z"
     },
     "versions": [
      {
@@ -985,7 +978,7 @@
        },
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
      }
     ]
@@ -1040,7 +1033,7 @@
       "version": 1
      },
      "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedAt": "2026-11-20T07:11:22.501Z"
     },
     "versions": [
      {
@@ -1091,7 +1084,7 @@
        },
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
      }
     ]
@@ -1121,7 +1114,7 @@
       "version": 1
      },
      "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedAt": "2026-11-20T07:11:22.501Z"
     },
     "versions": [
      {
@@ -1144,7 +1137,7 @@
        "fontFamily": "Roboto",
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
      }
     ]
@@ -1171,7 +1164,7 @@
       "version": 1
      },
      "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedAt": "2026-11-20T07:11:22.501Z"
     },
     "versions": [
      {
@@ -1194,7 +1187,7 @@
        "fontFamily": "Roboto",
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
      }
     ]
@@ -1221,7 +1214,7 @@
       "version": 1
      },
      "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedAt": "2026-11-20T07:11:22.501Z"
     },
     "versions": [
      {
@@ -1244,7 +1237,7 @@
        "fontFamily": "Roboto",
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
      }
     ]
@@ -1290,7 +1283,7 @@
       "version": 1
      },
      "updatedBy": "system",
-     "updatedAt": "2026-11-20T06:52:45.660Z"
+     "updatedAt": "2026-11-20T07:11:22.501Z"
     },
     "versions": [
      {
@@ -1330,7 +1323,7 @@
        },
        "version": 1
       },
-      "publishedAt": "2026-11-20T06:52:45.660Z",
+      "publishedAt": "2026-11-20T07:11:22.501Z",
       "releaseNo": 1
      }
     ]
@@ -1436,7 +1429,7 @@
     "csr"
    ],
    "active": true,
-   "passwordHash": "88e129d9dd7e647e:585f226bc825597f857a0c71d336375e42c966b1758f727d622f266c90aa5063"
+   "passwordHash": "b61302869285991c:78a1d39185bd3c366553677ecb2e56f5f07b3967f3ef14d41e1c273e94e7ce27"
   },
   {
    "username": "checker",
@@ -1446,7 +1439,7 @@
     "csr"
    ],
    "active": true,
-   "passwordHash": "a3f074fb21e94503:4f87cbf1fcbfeee5d227da046dc24c4a7940e89a5ab8b0467e979858a6d1fd34"
+   "passwordHash": "c38426eb05a0d6be:8b51a18e288b1bc618785cf0930a99da09e0d30ed8c97bfb06230096f6ae5561"
   },
   {
    "username": "admin",
@@ -1459,7 +1452,7 @@
     "csr"
    ],
    "active": true,
-   "passwordHash": "8b41a20a7f11c508:1019f2a4851bd5e274573cd17a6c50fa33b556a443b0facffcb0285d8f699f0d"
+   "passwordHash": "ff1cf5b718148398:4333587ead1952ad003196d83e7a28b4ea54fcc6694ab23428c939c0487a8ff0"
   }
  ],
  "customers": [
@@ -1476,7 +1469,7 @@
    "status": "ACTIVE",
    "kycStatus": "VERIFIED",
    "riskRating": "LOW",
-   "passwordHash": "2a182f1f38cbc8bd:df4cc92d1953436cc02e369c204000ab43e4bed934d67e149888c4e5f44f79a9",
+   "passwordHash": "1ed48a01d2ca8dcc:2a00facb76aa955043f971f959d06f1301c89d6682c750d5092fa72468064547",
    "failedLogins": 0,
    "devices": []
   },
@@ -1493,7 +1486,7 @@
    "status": "ACTIVE",
    "kycStatus": "VERIFIED",
    "riskRating": "MEDIUM",
-   "passwordHash": "824946da96e39285:2058017b9efdb8a0fe991fe5843e450c04c68dd1bb46a1f91b752fa131c33dcc",
+   "passwordHash": "6335c18e1a300195:a5a74e6006821c4d02f6c48e5ba0d24d1c64ce0ec0f9ed139a7252fba4b92651",
    "failedLogins": 0,
    "devices": []
   },
@@ -1510,7 +1503,7 @@
    "status": "ACTIVE",
    "kycStatus": "VERIFIED",
    "riskRating": "LOW",
-   "passwordHash": "fd27ced106070474:b24a9cff7b14446304012992e6d8807b801f8430a4bd732eff8bb49d297d57d8",
+   "passwordHash": "7d4552843e3a0dcc:143fe43db20fdc1385ffd82db84d16febe50286067ee97392653f2283cecb29c",
    "failedLogins": 0,
    "devices": []
   }
@@ -1740,16 +1733,157 @@
    "changes": [],
    "submittedBy": "system",
    "approvedBy": "system",
-   "submittedAt": "2026-11-20T06:52:45.660Z",
-   "publishedAt": "2026-11-20T06:52:45.660Z"
+   "submittedAt": "2026-11-20T07:11:22.501Z",
+   "publishedAt": "2026-11-20T07:11:22.501Z"
+  },
+  {
+   "no": 2,
+   "status": "PUBLISHED",
+   "note": "Home in two columns on web (Grid)",
+   "audience": "ALL",
+   "changes": [
+    {
+     "kind": "screen",
+     "id": "home",
+     "json": {
+      "id": "home",
+      "title": "Home",
+      "layout": "full",
+      "data": {},
+      "root": {
+       "type": "Grid",
+       "props": {
+        "gap": 20,
+        "collapseBelow": 920
+       },
+       "children": [
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "retail-accounts"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "spend-summary"
+         }
+        },
+        {
+         "type": "Banner",
+         "span": "full",
+         "props": {
+          "title": "Personal loans made simple",
+          "text": "See your loans and what you can borrow.",
+          "tone": "promo",
+          "icon": "gift"
+         },
+         "on": {
+          "tap": {
+           "type": "nativeRoute",
+           "route": "/accounts/loans"
+          }
+         }
+        },
+        {
+         "type": "QuickActions",
+         "span": "full",
+         "props": {
+          "items": [
+           {
+            "label": "Accounts",
+            "icon": "wallet",
+            "action": {
+             "type": "nativeRoute",
+             "route": "/accounts"
+            }
+           },
+           {
+            "label": "Transfer",
+            "icon": "send",
+            "action": {
+             "type": "nativeRoute",
+             "route": "/transfer"
+            }
+           },
+           {
+            "label": "Cards",
+            "icon": "card",
+            "action": {
+             "type": "nativeRoute",
+             "route": "/cards/credit"
+            }
+           },
+           {
+            "label": "Offers",
+            "icon": "star",
+            "action": {
+             "type": "navigate",
+             "screen": "offers"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "recent-account-transactions"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "loan-summary"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "quick-links"
+         }
+        },
+        {
+         "type": "AppWidget",
+         "props": {
+          "name": "offers"
+         }
+        }
+       ]
+      }
+     },
+     "by": "maker"
+    }
+   ],
+   "submittedBy": "maker",
+   "submittedAt": "2026-11-20T11:47:56.927Z",
+   "snapshot": {
+    "screen": {
+     "home": 2,
+     "offers": 1,
+     "my_money": 1
+    },
+    "journey": {},
+    "theme": {
+     "default": 1,
+     "premier": 1,
+     "youth": 1
+    },
+    "assignments": {
+     "default": 1
+    }
+   },
+   "configVersion": 2,
+   "approvedBy": "checker",
+   "publishedAt": "2026-11-20T11:47:57.317Z"
   }
  ],
  "active": {
-  "releaseNo": 8,
-  "configVersion": 8,
+  "releaseNo": 2,
+  "configVersion": 2,
   "snapshot": {
    "screen": {
-    "home": 8,
+    "home": 2,
     "offers": 1,
     "my_money": 1
    },
@@ -1766,8 +1900,261 @@
  },
  "journeyInstances": {},
  "transactions": [],
- "events": [],
- "sessions": [],
- "audit": [],
- "seq": 0
+ "events": [
+  {
+   "eventId": "EV-E16C1EB027",
+   "seq": 1,
+   "ts": "2026-11-20T07:15:34.325Z",
+   "configVersion": 1,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_0123456789abcdef",
+   "sessionId": "S-9E375CF86B",
+   "source": "server",
+   "platform": "android",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-22588C3E9E",
+   "seq": 2,
+   "ts": "2026-11-20T12:00:33.392Z",
+   "configVersion": 2,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-0B2D9DC816",
+   "deviceId": "e83cc506cb5e432d58636f594ea0b1ca",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-3054B21335",
+   "seq": 3,
+   "ts": "2026-11-25T10:58:20.630Z",
+   "configVersion": 2,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-A9D8FEB34A",
+   "deviceId": "2a8f0385d4e1c66d22dc1d1583b74ed7",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  },
+  {
+   "eventId": "EV-4A897D40A7",
+   "seq": 4,
+   "ts": "2026-11-25T11:04:12.080Z",
+   "configVersion": 2,
+   "type": "SESSION_LOGIN",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "sessionId": "S-A686E1CF3A",
+   "deviceId": "2a8f0385d4e1c66d22dc1d1583b74ed7",
+   "source": "server",
+   "platform": "web",
+   "appVersion": "1.0.0"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "S-9E375CF86B",
+   "customerId": "u_0123456789abcdef",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "platform": "android",
+   "runtime": "1.0.0",
+   "widgets": [],
+   "startedAt": "2026-11-20T07:15:34.324Z"
+  },
+  {
+   "id": "S-0B2D9DC816",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "e83cc506cb5e432d58636f594ea0b1ca",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1"
+   ],
+   "startedAt": "2026-11-20T12:00:33.392Z"
+  },
+  {
+   "id": "S-A9D8FEB34A",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "2a8f0385d4e1c66d22dc1d1583b74ed7",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1"
+   ],
+   "startedAt": "2026-11-25T10:58:20.588Z"
+  },
+  {
+   "id": "S-A686E1CF3A",
+   "customerId": "u_526975a37d16bd31e87e694cd7c3ed45b6ce7f06081f23c33153f98c84cf2482",
+   "segment": "RETAIL",
+   "userType": "RETAIL",
+   "deviceId": "2a8f0385d4e1c66d22dc1d1583b74ed7",
+   "platform": "web",
+   "runtime": "1.0.0",
+   "widgets": [
+    "Column@1",
+    "Row@1",
+    "Grid@1",
+    "Card@1",
+    "Text@1",
+    "Button@1",
+    "Banner@1",
+    "BalanceCard@1",
+    "AccountList@1",
+    "TxnList@1",
+    "QuickActions@1",
+    "ReviewSummary@1",
+    "ResultPanel@1",
+    "Divider@1",
+    "Spacer@1",
+    "AppWidget@1"
+   ],
+   "startedAt": "2026-11-25T11:04:12.080Z"
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-11-20T11:47:15.312Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "fc0903431cd896ed45e907cb",
+   "prevHash": "GENESIS"
+  },
+  {
+   "ts": "2026-11-20T11:47:47.788Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "d956271e9418b91959687ef6",
+   "prevHash": "fc0903431cd896ed45e907cb"
+  },
+  {
+   "ts": "2026-11-20T11:47:50.717Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "67898ad30c2888887eb0125a",
+   "prevHash": "d956271e9418b91959687ef6"
+  },
+  {
+   "ts": "2026-11-20T11:47:54.933Z",
+   "actor": "maker",
+   "action": "DRAFT_SAVED",
+   "entity": "screen:home",
+   "detail": {},
+   "hash": "35aaff2bd53eb38be12ae4f8",
+   "prevHash": "67898ad30c2888887eb0125a"
+  },
+  {
+   "ts": "2026-11-20T11:47:56.927Z",
+   "actor": "maker",
+   "action": "RELEASE_SUBMITTED",
+   "entity": "release:2",
+   "detail": {
+    "items": [
+     "screen:home"
+    ]
+   },
+   "hash": "b7c97a5b01ae64c752c64cd5",
+   "prevHash": "35aaff2bd53eb38be12ae4f8"
+  },
+  {
+   "ts": "2026-11-20T11:47:57.318Z",
+   "actor": "checker",
+   "action": "RELEASE_PUBLISHED",
+   "entity": "release:2",
+   "detail": {
+    "configVersion": 2
+   },
+   "hash": "14092f2c0f7c2d6663fe57b2",
+   "prevHash": "b7c97a5b01ae64c752c64cd5"
+  },
+  {
+   "ts": "2026-11-25T10:28:45.229Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "9c7b916f102d49c9ea6527e7",
+   "prevHash": "14092f2c0f7c2d6663fe57b2"
+  },
+  {
+   "ts": "2026-11-25T10:28:45.503Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "9ea0c3d44579f11b982f3068",
+   "prevHash": "9c7b916f102d49c9ea6527e7"
+  },
+  {
+   "ts": "2026-11-25T10:28:54.707Z",
+   "actor": "checker",
+   "action": "STAFF_LOGIN",
+   "entity": "checker",
+   "detail": {},
+   "hash": "34fb77abc2d59e8b8fcb5817",
+   "prevHash": "9ea0c3d44579f11b982f3068"
+  },
+  {
+   "ts": "2026-11-25T10:47:35.530Z",
+   "actor": "admin",
+   "action": "STAFF_LOGIN",
+   "entity": "admin",
+   "detail": {},
+   "hash": "7b2910a5fe33163d390033a1",
+   "prevHash": "34fb77abc2d59e8b8fcb5817"
+  },
+  {
+   "ts": "2026-12-09T07:13:39.583Z",
+   "actor": "maker",
+   "action": "STAFF_LOGIN",
+   "entity": "maker",
+   "detail": {},
+   "hash": "0f90acc8cf8d65bdeecafdc1",
+   "prevHash": "7b2910a5fe33163d390033a1"
+  }
+ ],
+ "seq": 4
 }

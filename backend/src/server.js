@@ -11,6 +11,20 @@ const { adapter } = require('./adapters/mockCore');
 const reset = process.argv.includes('--reset') || process.argv.includes('--reset-only');
 store.load({ reset });
 if (process.argv.includes('--reset-only')) { console.log('Data reset to seed.'); process.exit(0); }
+// Built-in palette entries come from the code, so a platform update brings new
+// or changed ones (e.g. Grid, AppWidget names) into an existing install. Screens,
+// releases and widgets registered in the console are left as they are.
+{
+  const db = store.get();
+  const builtIn = require('./seed').widgets;
+  let changed = 0;
+  for (const w of builtIn) {
+    const i = db.widgets.findIndex(x => x.type === w.type);
+    if (i < 0) { db.widgets.push(w); changed++; }
+    else if (JSON.stringify(db.widgets[i]) !== JSON.stringify(w) && db.widgets[i].category !== 'Custom') { db.widgets[i] = w; changed++; }
+  }
+  if (changed) { store.save(); console.log(`Widget registry: ${changed} built-in entr${changed === 1 ? 'y' : 'ies'} updated.`); }
+}
 
 const PORT = Number(process.env.PORT || 8090);
 if (process.env.NODE_ENV === 'production' && !process.env.DXP_TOKEN_SECRET) { console.error('DXP_TOKEN_SECRET is required in production'); process.exit(1); }
@@ -37,7 +51,7 @@ app.use((req, res, next) => {
   } else if (!req.path.startsWith('/api/')) res.set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'");
   next();
 });
-app.use((req, res, next) => { const o = req.headers.origin; res.set('Access-Control-Allow-Origin', ORIGINS.includes('*') ? '*' : (ORIGINS.includes(o) ? o : 'null')); res.set('Vary', 'Origin'); res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, If-None-Match, X-DXP-App-Key'); res.set('Access-Control-Expose-Headers', 'ETag'); res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS'); if (req.method === 'OPTIONS') return res.sendStatus(204); next(); });
+app.use((req, res, next) => { const o = req.headers.origin; res.set('Access-Control-Allow-Origin', ORIGINS.includes('*') ? '*' : (ORIGINS.includes(o) ? o : 'null')); res.set('Vary', 'Origin'); res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, If-None-Match, X-DXP-App-Key'); res.set('Access-Control-Expose-Headers', 'ETag, X-DXP-Screen-Hash'); res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS'); if (req.method === 'OPTIONS') return res.sendStatus(204); next(); });
 
 // ---------- tokens ----------
 function sign(payload, ttlSec) {
@@ -126,10 +140,25 @@ A.get('/manifest', customerAuth, (req, res) => {
   if (req.headers['if-none-match'] === etag) return res.sendStatus(304);
   res.set('ETag', etag).json(m);
 });
+// CONTRACT-OBDX §2: `?release=N` answers from that release's stored snapshot,
+// so a screen always matches the manifest the app holds, even if another
+// release is published in between. X-DXP-Screen-Hash is the same hash the
+// manifest lists, for the app to check.
 A.get('/screens/:id', customerAuth, (req, res) => {
-  const s = resolver.resolveScreen(req.params.id, req.customer, { platform: req.session.platform });
+  let snapshot;
+  if (req.query.release !== undefined) {
+    const db = store.get();
+    const no = Number(req.query.release);
+    // The active release is always served from the active snapshot itself.
+    if (no !== db.active.releaseNo) {
+      const rel = db.releases.find(r => r.no === no && r.snapshot);
+      if (!rel) return fail(res, 404, 'RELEASE_NOT_FOUND', 'That release is not available.');
+      snapshot = rel.snapshot;
+    }
+  }
+  const s = resolver.resolveScreen(req.params.id, req.customer, { platform: req.session.platform, snapshot });
   if (!s) return fail(res, 404, 'NOT_FOUND', 'Screen not found');
-  res.json(s);
+  res.set('X-DXP-Screen-Hash', store.sha(s)).json(s);
 });
 A.get('/journeys/:id', customerAuth, (req, res) => {
   const j = resolver.resolveJourney(req.params.id, req.customer, { platform: req.session.platform });
@@ -147,12 +176,31 @@ const sources = {
 // CONTRACT-OBDX §1, §5, §6: data sources and journey tasks run in the app,
 // against OBDX. `sources` above stays only for the console preview's sample data.
 
-const CLIENT_EVENTS = ['SCREEN_VIEW', 'UI_ACTION', 'JOURNEY_STARTED', 'JOURNEY_STEP', 'JOURNEY_COMPLETED', 'JOURNEY_ABANDONED', 'CONFIG_APPLIED', 'ERROR'];
+const CLIENT_EVENTS = ['SCREEN_VIEW', 'UI_ACTION', 'JOURNEY_STARTED', 'JOURNEY_STEP', 'JOURNEY_COMPLETED', 'JOURNEY_ABANDONED', 'JOURNEY_ANSWER', 'CONFIG_APPLIED', 'ERROR'];
+
+// CONTRACT-OBDX §5.1: a JOURNEY_ANSWER keeps only what the journey published for this customer
+// declares for 'insights': its fields, each a declared choice id (or null = not answered).
+// Anything else (free text, an undeclared field or journey) is dropped, whatever the app sent.
+function cleanAnswerEvent(e, customer, platform) {
+  const p = e.payload || {};
+  const j = typeof p.journey === 'string' && resolver.resolveJourney(p.journey, customer, { platform });
+  if (!j || !j.answers || typeof p.answers !== 'object' || !p.answers) return null;
+  const answers = {};
+  for (const [field, a] of Object.entries(j.answers)) {
+    if (!a || !Array.isArray(a.send) || !a.send.includes('insights') || !(field in p.answers)) continue;
+    const v = p.answers[field];
+    answers[field] = (a.choices || []).some(c => c && c.id === v) ? v : null;
+  }
+  if (!Object.keys(answers).length) return null;
+  return { ...e, journey: { id: p.journey }, payload: { journey: p.journey, version: j.version || null, answers } };
+}
+
 A.post('/events', customerAuth, (req, res) => {
   const evs = Array.isArray((req.body || {}).events) ? req.body.events.slice(0, 100) : [];
   let n = 0;
-  for (const e of evs) {
-    if (!CLIENT_EVENTS.includes(e.type)) continue;
+  for (let e of evs) {
+    if (!e || !CLIENT_EVENTS.includes(e.type)) continue;
+    if (e.type === 'JOURNEY_ANSWER' && !(e = cleanAnswerEvent(e, req.customer, req.session.platform))) continue;
     store.recordEvent({ type: e.type, ts: e.ts, customerId: req.customer.id, sessionId: req.session.id, deviceId: req.session.deviceId, source: 'client', platform: req.session.platform, appVersion: req.session.runtime, screen: e.screen, journey: e.journey, payload: e.payload, clientConfigVersion: e.configVersion });
     n++;
   }
@@ -228,7 +276,9 @@ for (const [plural, kind] of Object.entries(KINDS)) {
 
 function refs(useDrafts = true) {
   const db = store.get();
-  return { screens: new Set(Object.keys(db.items.screen)), journeys: new Set(Object.keys(db.items.journey)), drafts: useDrafts };
+  // screenJson: a screen's JSON (its draft while designing), for checks across items (journey answers).
+  const screenJson = (id) => { const it = db.items.screen[id]; return it ? (useDrafts ? it.draft.json : resolver.publishedJson('screen', id)) : null; };
+  return { screens: new Set(Object.keys(db.items.screen)), journeys: new Set(Object.keys(db.items.journey)), drafts: useDrafts, screenJson };
 }
 function validateItem(kind, json) {
   const db = store.get();
@@ -403,6 +453,42 @@ C.get('/metrics/overview', staffAuth(), (req, res) => {
     configAdoption: Object.fromEntries(Object.entries(adoption).map(([k, v]) => [k, v.size])),
     recentEvents: db.events.slice(-25).reverse(),
   });
+});
+// Journey answers for the bank (CONTRACT-OBDX §5.1): per journey and field, how many chose each
+// choice in the last ?days (1-365, default 30). Counts only; no customer is named.
+C.get('/insights/answers', staffAuth(), (req, res) => {
+  const db = store.get();
+  const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
+  const since = new Date(Date.now() - days * 864e5).toISOString();
+  const evs = db.events.filter(e => e.type === 'JOURNEY_ANSWER' && e.ts >= since && e.payload && e.payload.answers);
+  const ids = new Set([...Object.keys(db.items.journey), ...evs.map(e => e.payload.journey)]);
+  const out = [];
+  for (const id of ids) {
+    const item = db.items.journey[id];
+    const j = resolver.publishedJson('journey', id) || (item && item.draft.json) || {};
+    const spec = j.answers || {};
+    const mine = evs.filter(e => e.payload.journey === id);
+    const fields = new Set([...Object.keys(spec), ...mine.flatMap(e => Object.keys(e.payload.answers))]);
+    if (!fields.size) continue;
+    out.push({
+      journey: id, title: j.title || id, live: !!resolver.publishedJson('journey', id),
+      fields: [...fields].map(field => {
+        const a = spec[field] || {};
+        const counts = {}; let skipped = 0, total = 0;
+        for (const e of mine) {
+          if (!(field in e.payload.answers)) continue;
+          total++;
+          const v = e.payload.answers[field];
+          if (v == null) skipped++; else counts[v] = (counts[v] || 0) + 1;
+        }
+        const declared = (a.choices || []).map(c => ({ id: c.id, name: c.name, count: counts[c.id] || 0 }));
+        // Choices recorded earlier but no longer offered (the bank changed the list).
+        const retired = Object.keys(counts).filter(v => !declared.some(c => c.id === v)).map(v => ({ id: v, name: `${v} (no longer offered)`, count: counts[v] }));
+        return { field, label: a.label || field, total, skipped, choices: [...declared, ...retired] };
+      }),
+    });
+  }
+  res.json({ days, journeys: out });
 });
 C.get('/audit', staffAuth(), (req, res) => res.json(store.get().audit.slice(-300).reverse()));
 

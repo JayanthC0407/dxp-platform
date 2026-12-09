@@ -36,7 +36,7 @@ function logout() { S.token = null; S.user = null; sessionStorage.clear(); login
 
 // ---------------- shell ----------------
 const NAV = [
-  ['Operate', [['dashboard', 'Dashboard'], ['customers', 'Customers & 360']]],
+  ['Operate', [['dashboard', 'Dashboard'], ['insights', 'Answers insights'], ['customers', 'Customers & 360']]],
   ['Experience Studio', [['screens', 'Screens'], ['journeys', 'Journeys'], ['themes', 'Branding & themes'], ['segments', 'Segments & menus'], ['widgets', 'Widget registry']]],
   ['Govern', [['releases', 'Releases'], ['entitlements', 'Entitlements'], ['access', 'Staff & audit']]],
 ];
@@ -72,6 +72,32 @@ async function dashboard() {
       h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, 'Latest events'), h('div', { class: 'timeline' }, m.recentEvents.map(e => h('div', {}, h('span', { class: 't' }, fmt(e.ts)), h('b', {}, e.type), ' ', h('span', { class: 'muted' }, [e.customerId, e.screen, e.journey && e.journey.id].filter(Boolean).join(' · ')))))))
   );
   return el;
+}
+
+// ---------------- answers insights (CONTRACT-OBDX §5.1) ----------------
+// What customers answered to a journey's declared questions (e.g. the purpose of a loan
+// repayment), counted from successful journeys only. Counts, never who answered.
+async function insightsView(days = 30) {
+  const d = await api(`/insights/answers?days=${days}`);
+  const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
+  const bar = (label, n, t, muted) => h('div', { style: { margin: '8px 0' } },
+    h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', muted ? { class: 'muted' } : {}, label), h('b', {}, `${n} · ${pct(n, t)}%`)),
+    h('div', { style: { background: 'var(--line, #e5e7eb)', borderRadius: '6px', height: '10px', marginTop: '4px' } },
+      h('div', { style: { width: `${pct(n, t)}%`, background: muted ? '#9ca3af' : 'var(--pri, #2563eb)', height: '10px', borderRadius: '6px' } })));
+  const field = (f) => {
+    const answered = f.total - f.skipped;
+    const sorted = [...f.choices].sort((a, b) => b.count - a.count);
+    return h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, f.label),
+      h('p', { class: 'sub' }, `${f.total} completed journey(s) · ${answered} answered`),
+      f.total ? [sorted.map(c => bar(c.name, c.count, f.total)), bar('Not answered', f.skipped, f.total, true)] : h('p', { class: 'muted' }, 'No answers in this period yet.'));
+  };
+  return h('div', {}, h('h1', {}, 'Answers insights'),
+    h('p', { class: 'sub' }, 'What customers chose when a journey asked them a question (declared under "answers" in the journey). Successful journeys only; no customer is identified.'),
+    h('div', { class: 'row', style: { marginBottom: '12px' } }, [7, 30, 90].map(n => h('button', { class: n === d.days ? 'btn pri' : 'btn', onclick: () => go('insights', n) }, `Last ${n} days`))),
+    d.journeys.length ? d.journeys.map(j => h('div', { style: { marginBottom: '16px' } },
+      h('h2', {}, j.title, ' ', tag(j.live ? 'live' : 'draft')),
+      h('div', { class: 'grid g2' }, j.fields.map(field))))
+      : h('div', { class: 'card muted' }, 'No journey asks a question yet. Add "answers" to a journey to start collecting.'));
 }
 
 // ---------------- Flutter preview (the real runtime, as an iframe) ----------------
@@ -199,6 +225,9 @@ async function screenBuilder(id) {
           h('select', { class: 'sm', style: { width: '48%' }, onchange: (e) => { if (!e.target.value) return; node.on = { ...(node.on || {}), tap: { type: 'navigate', screen: e.target.value } }; changed(); } }, h('option', { value: '' }, 'navigate to…'), screensL.map(s => h('option', { value: s.id }, s.id))),
           h('select', { class: 'sm', style: { width: '48%' }, onchange: (e) => { if (!e.target.value) return; node.on = { ...(node.on || {}), tap: { type: 'startJourney', journey: e.target.value } }; changed(); } }, h('option', { value: '' }, 'start journey…'), journeysL.map(s => h('option', { value: s.id }, s.id)))));
       fields.push(jsonField('Visible if (entitlement / segment)', node.visibleIf, (v) => { if (v) node.visibleIf = v; else delete node.visibleIf; changed(); }, 2));
+      // CONTRACT-OBDX §12: a block inside a Grid can cross both columns.
+      const gridParent = B.sel !== 'root' ? nodeAt(B.json.root, parentPath(B.sel)) : null;
+      if (gridParent && gridParent.type === 'Grid') fields.push(h('label', { class: 'f row' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: node.span === 'full', onchange: (e) => { if (e.target.checked) node.span = 'full'; else delete node.span; changed(); } }), 'Full width in the grid (both columns)'));
     }
     insp.replaceChildren(
       h('div', { class: 'row' }, h('b', {}, node ? node.type : ''), h('span', { class: 'sp' }), h('button', { class: 'btn sm', onclick: () => move(-1) }, '↑'), h('button', { class: 'btn sm', onclick: () => move(1) }, '↓'), h('button', { class: 'btn sm', onclick: dup }, 'Duplicate'), h('button', { class: 'btn sm dan', onclick: remove }, 'Delete')),
@@ -376,7 +405,7 @@ async function accessView() {
     h('h2', {}, 'Audit trail'), h('table', {}, h('tr', {}, h('th', {}, 'Time'), h('th', {}, 'Actor'), h('th', {}, 'Action'), h('th', {}, 'Entity'), h('th', {}, 'Hash')), audit.map(a => h('tr', {}, h('td', {}, fmt(a.ts)), h('td', {}, a.actor), h('td', {}, a.action), h('td', { class: 'mono' }, a.entity), h('td', { class: 'mono muted' }, a.hash)))));
 }
 
-const VIEWS = { dashboard, customers: customersView, c360, screens: screensList, screen: screenBuilder, journeys: journeysView, themes: themesView, segments: segmentsView, widgets: widgetsView, releases: releasesView, entitlements: entitlementsView, access: accessView };
+const VIEWS = { dashboard, insights: insightsView, customers: customersView, c360, screens: screensList, screen: screenBuilder, journeys: journeysView, themes: themesView, segments: segmentsView, widgets: widgetsView, releases: releasesView, entitlements: entitlementsView, access: accessView };
 // keep sidebar highlight for sub-views
 const _shell = shell;
 shell = function (c) { const v = S.view; if (v === 'screen') S.view = 'screens'; if (v === 'c360') S.view = 'customers'; _shell(c); S.view = v; };

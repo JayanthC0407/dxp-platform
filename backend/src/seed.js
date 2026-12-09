@@ -14,6 +14,9 @@ const APP_WIDGETS = ['retail-accounts', 'casa-account-card', 'loans-account-card
 const widgets = [
   { type: 'Column', major: 1, category: 'Layout', container: true, events: [], props: { padding: P('number', { default: 16 }), gap: P('number', { default: 12 }), scroll: P('boolean', { default: false }), align: P('enum', { values: ['stretch', 'start', 'center'] }) } },
   { type: 'Row', major: 1, category: 'Layout', container: true, events: [], props: { gap: P('number', { default: 8 }), align: P('enum', { values: ['start', 'center', 'spaceBetween'] }) } },
+  // Two columns like the app's web Home; a child with "span": "full" crosses both;
+  // one column below collapseBelow (phones), in JSON order.
+  { type: 'Grid', major: 1, category: 'Layout', container: true, events: [], props: { gap: P('number', { default: 20 }), collapseBelow: P('number', { default: 920 }) } },
   { type: 'Card', major: 1, category: 'Layout', container: true, events: ['tap'], props: { padding: P('number', { default: 16 }), tone: P('enum', { values: ['surface', 'primary'] }) } },
   { type: 'Text', major: 1, category: 'Display', events: [], props: { text: P('string', { default: 'Text' }), style: P('enum', { values: ['headline', 'title', 'body', 'caption', 'muted'] }), align: P('enum', { values: ['start', 'center', 'end'] }) } },
   { type: 'Button', major: 1, category: 'Input', events: ['tap'], props: { label: P('string', { default: 'Button' }), variant: P('enum', { values: ['primary', 'secondary', 'text'] }), icon: P('icon') } },
@@ -46,17 +49,17 @@ const screens = {
     // already there.
     id: 'home', title: 'Home', layout: 'full',
     data: {},
-    root: { type: 'Column', props: { padding: 0, gap: 16 }, children: [
+    root: { type: 'Grid', props: { gap: 20, collapseBelow: 920 }, children: [
       { type: 'AppWidget', props: { name: 'retail-accounts' } },
-      { type: 'Banner', props: { title: 'Personal loans made simple', text: 'See your loans and what you can borrow.', tone: 'promo', icon: 'gift' }, on: { tap: route('/accounts/loans') } },
-      { type: 'QuickActions', props: { items: [
+      { type: 'AppWidget', props: { name: 'spend-summary' } },
+      { type: 'Banner', span: 'full', props: { title: 'Personal loans made simple', text: 'See your loans and what you can borrow.', tone: 'promo', icon: 'gift' }, on: { tap: route('/accounts/loans') } },
+      { type: 'QuickActions', span: 'full', props: { items: [
         { label: 'Accounts', icon: 'wallet', action: route('/accounts') },
         { label: 'Transfer', icon: 'send', action: route('/transfer') },
         { label: 'Cards', icon: 'card', action: route('/cards/credit') },
         { label: 'Offers', icon: 'star', action: { type: 'navigate', screen: 'offers' } },
       ] } },
       { type: 'AppWidget', props: { name: 'recent-account-transactions' } },
-      { type: 'AppWidget', props: { name: 'spend-summary' } },
       { type: 'AppWidget', props: { name: 'loan-summary' } },
       { type: 'AppWidget', props: { name: 'quick-links' } },
       { type: 'AppWidget', props: { name: 'offers' } },
@@ -206,4 +209,4 @@ function seed() {
   };
 }
 
-module.exports = { seed, hashPassword };
+module.exports = { seed, hashPassword, widgets };
