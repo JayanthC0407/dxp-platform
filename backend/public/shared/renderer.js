@@ -49,6 +49,10 @@
     Column(n, p, ctx, env, kids) {
       return h('div', { class: 'dx-col' + (p.scroll ? ' dx-scroll' : ''), style: { padding: (p.padding ?? 0) + 'px', gap: (p.gap ?? 0) + 'px', alignItems: { start: 'flex-start', center: 'center' }[p.align] || 'stretch' } }, kids());
     },
+    // Two columns only on wide screens (the app); the phone-sized simulator always shows one.
+    Grid(n, p, ctx, env, kids) {
+      return h('div', { class: 'dx-col', style: { gap: (p.gap ?? 20) + 'px' } }, kids());
+    },
     Row(n, p, ctx, env, kids) {
       return h('div', { class: 'dx-row', style: { gap: (p.gap ?? 8) + 'px', justifyContent: { center: 'center', spaceBetween: 'space-between' }[p.align] || 'flex-start' } }, kids());
     },

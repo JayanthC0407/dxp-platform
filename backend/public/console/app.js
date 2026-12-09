@@ -113,7 +113,7 @@ function flutterPreview({ onSelect, onAction } = {}) {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.type === 'dxp.preview.ready') { ready = true; if (last) send(last); }
     if (m.type === 'dxp.preview.select' && onSelect) onSelect(m.path);
-    if (m.type === 'dxp.preview.action') (onAction || ((a) => toast(`Action: ${a.type} ${a.screen || a.journey || ''}`)))(m.action);
+    if (m.type === 'dxp.preview.action') (onAction || ((a) => toast(`Action: ${a.type} ${a.screen || a.journey || ''}`)))(m.action, m.state);
     if (m.type === 'dxp.preview.error') toast(`Preview: ${m.message}`);
   };
   window.addEventListener('message', S.previewListener);
@@ -136,9 +136,17 @@ async function screensList() {
     } }, 'New screen')) : null);
 }
 
+// Grid (two columns on web, like the app's Home): its children go left, right, left …, and a "span": "full" child
+// crosses both and starts a new row. A side is usually a Column holding that side's widgets.
+function gridSides(grid) {
+  let left = true;
+  return (grid.children || []).map(c => { if (c.span === 'full') { left = true; return 'full'; } const s = left ? 'left' : 'right'; left = !left; return s; });
+}
+const sideColumn = () => ({ type: 'Column', props: { padding: 0, gap: 20 }, children: [] });
+
 async function screenBuilder(id) {
   const [item, customers, screensL, journeysL] = await Promise.all([api('/screens/' + id), api('/customers'), api('/screens'), api('/journeys')]);
-  const B = { json: item.draft, sel: 'root', customer: customers[0] && customers[0].id, asCustomer: false, warnings: [], dirty: false, preview: null };
+  const B = { json: item.draft, sel: 'root', customer: customers[0] && customers[0].id, asCustomer: false, warnings: [], dirty: false, preview: null, wide: false };
   const byType = Object.fromEntries(S.widgets.map(w => [w.type, w]));
   const el = h('div', {});
   const stage = h('div', { class: 'stage' }), insp = h('div', { class: 'insp card' }), header = h('div', {});
@@ -154,6 +162,7 @@ async function screenBuilder(id) {
     header.replaceChildren(h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => go('screens') }, '‹ Screens'), h('h1', { style: { margin: 0 } }, `Screen: ${id}`), item.liveVersion ? tag('live v' + item.liveVersion, 'ok') : tag('not live', 'warn'), B.dirty ? tag('unsaved', 'warn') : null, h('span', { class: 'sp' }),
       h('label', { class: 'row muted' }, 'Preview as', h('select', { style: { width: '200px' }, onchange: (e) => { B.customer = e.target.value; refreshPreview(); } }, customers.map(c => h('option', { value: c.id, selected: c.id === B.customer }, `${c.name} (${c.segment})`)))),
       h('label', { class: 'row muted' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: B.asCustomer, onchange: (e) => { B.asCustomer = e.target.checked; drawStage(); } }), 'As customer sees it'),
+      S.flutter ? h('label', { class: 'row muted', title: 'Preview at web width (two-column Grids show side by side)' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: B.wide, onchange: (e) => { B.wide = e.target.checked; drawStage(); } }), 'Wide (web)') : null,
       has('designer', 'admin') ? h('button', { class: 'btn pri', onclick: save }, 'Save draft') : null),
     ...(B.warnings.length ? [h('div', { class: 'err' }, h('b', {}, 'Validation: '), B.warnings.join(' · '))] : []));
   }
@@ -161,10 +170,25 @@ async function screenBuilder(id) {
     try { const r = await api('/screens/' + id, { method: 'PUT', body: { json: B.json } }); B.warnings = r.warnings || []; B.dirty = false; drawHeader(); toast(B.warnings.length ? 'Saved with warnings' : 'Draft saved. Submit a release to publish.'); }
     catch (e) { toast(e.message); }
   }
+  // Wide (web) preview: the app renders at 1100 px and is scaled down to whatever width the stage has,
+  // so the whole screen (left side included) is always visible.
+  function fitWide() {
+    const ph = stage.querySelector('.phone'); if (!ph) return;
+    const scr = ph.querySelector('.scr');
+    ph.classList.toggle('wide', B.wide);
+    if (!B.wide) { ph.style.width = ph.style.height = scr.style.transform = ''; return; }
+    const avail = stage.clientWidth - 28 - 16;   // stage padding, phone padding
+    const s = Math.max(0.1, Math.min(0.6, avail / 1100));
+    scr.style.transform = `scale(${s})`;
+    ph.style.width = Math.floor(1100 * s + 16) + 'px';
+    ph.style.height = Math.floor(766 * s + 16) + 'px';
+  }
+  new ResizeObserver(() => { if (B.wide) fitWide(); }).observe(stage);
   const fp = S.flutter ? flutterPreview({ onSelect: (p) => { B.sel = p; drawInspector(); drawStage(); } }) : null;
   function drawStage() {
     if (fp) {
       if (!stage.contains(fp.frame)) stage.replaceChildren(h('div', { class: 'phone' }, h('div', { class: 'scr' }, fp.frame)), h('p', { class: 'muted', style: { fontSize: '12px' } }, 'Live preview runs the real Flutter runtime. Click an element to select it; switch on "As customer sees it" for the resolved screen.'));
+      fitWide();
       if (B.preview) fp.send({ screen: B.asCustomer ? B.preview.screen : B.json, data: B.preview.data, theme: B.preview.theme, selected: B.sel, design: !B.asCustomer });
       return;
     }
@@ -204,7 +228,7 @@ async function screenBuilder(id) {
     const node = nodeAt(B.json.root, B.sel);
     const w = node && byType[node.type];
     const tree = h('div', { class: 'tree' });
-    const walk = (n, p, d) => { tree.append(h('div', { class: p === B.sel ? 'on' : '', style: { paddingLeft: 6 + d * 12 + 'px' }, onclick: () => { B.sel = p; drawStage(); drawInspector(); } }, n.type, n.visibleIf ? ' ◐' : '', n.props && n.props.text ? h('span', { class: 'muted' }, '  ' + String(n.props.text).slice(0, 22)) : n.props && n.props.label ? h('span', { class: 'muted' }, '  ' + n.props.label) : null)); (n.children || []).forEach((c, i) => walk(c, `${p}.${i}`, d + 1)); };
+    const walk = (n, p, d, side) => { tree.append(h('div', { class: p === B.sel ? 'on' : '', style: { paddingLeft: 6 + d * 12 + 'px' }, onclick: () => { B.sel = p; drawStage(); drawInspector(); } }, n.type, side ? h('b', { class: 'gside' }, side === 'full' ? ' (full width)' : ` (${side})`) : null, n.visibleIf ? ' ◐' : '', n.props && n.props.name ? h('span', { class: 'muted' }, '  ' + n.props.name) : n.props && n.props.text ? h('span', { class: 'muted' }, '  ' + String(n.props.text).slice(0, 22)) : n.props && n.props.label ? h('span', { class: 'muted' }, '  ' + n.props.label) : null)); const sides = n.type === 'Grid' ? gridSides(n) : []; (n.children || []).forEach((c, i) => walk(c, `${p}.${i}`, d + 1, sides[i])); };
     walk(B.json.root, 'root', 0);
     const fields = [];
     if (node && w) {
@@ -225,9 +249,38 @@ async function screenBuilder(id) {
           h('select', { class: 'sm', style: { width: '48%' }, onchange: (e) => { if (!e.target.value) return; node.on = { ...(node.on || {}), tap: { type: 'navigate', screen: e.target.value } }; changed(); } }, h('option', { value: '' }, 'navigate to…'), screensL.map(s => h('option', { value: s.id }, s.id))),
           h('select', { class: 'sm', style: { width: '48%' }, onchange: (e) => { if (!e.target.value) return; node.on = { ...(node.on || {}), tap: { type: 'startJourney', journey: e.target.value } }; changed(); } }, h('option', { value: '' }, 'start journey…'), journeysL.map(s => h('option', { value: s.id }, s.id)))));
       fields.push(jsonField('Visible if (entitlement / segment)', node.visibleIf, (v) => { if (v) node.visibleIf = v; else delete node.visibleIf; changed(); }, 2));
-      // CONTRACT-OBDX §12: a block inside a Grid can cross both columns.
-      const gridParent = B.sel !== 'root' ? nodeAt(B.json.root, parentPath(B.sel)) : null;
-      if (gridParent && gridParent.type === 'Grid') fields.push(h('label', { class: 'f row' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: node.span === 'full', onchange: (e) => { if (e.target.checked) node.span = 'full'; else delete node.span; changed(); } }), 'Full width in the grid (both columns)'));
+      // Inside a Grid: this block may cross both columns (on wide screens; phones show one column anyway).
+      const parent = B.sel !== 'root' ? nodeAt(B.json.root, parentPath(B.sel)) : null;
+      if (parent && parent.type === 'Grid') {
+        fields.push(h('label', { class: 'f row' }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: node.span === 'full', onchange: (e) => { if (e.target.checked) node.span = 'full'; else delete node.span; changed(); } }), 'Full width (both columns on web)'));
+        // A card directly in the Grid: swap it with its neighbour in the same row to change sides.
+        const i = Number(B.sel.split('.').pop()), sides = gridSides(parent), side = sides[i];
+        const j = side === 'left' ? i + 1 : side === 'right' ? i - 1 : -1;
+        const canSwap = j >= 0 && j < parent.children.length && sides[j] === (side === 'left' ? 'right' : 'left');
+        if (side === 'left' || side === 'right') fields.push(h('div', { class: 'row', style: { margin: '6px 0 10px' } }, h('span', { class: 'muted', style: { fontSize: '12px' } }, `On web: ${side} column.`),
+          h('button', { class: 'btn sm', disabled: !canSwap, title: canSwap ? 'Swap with the card beside it' : 'Nothing beside it in this row', onclick: () => { [parent.children[i], parent.children[j]] = [parent.children[j], parent.children[i]]; B.sel = `${parentPath(B.sel)}.${j}`; changed(); } }, side === 'left' ? 'Move to right column →' : '← Move to left column')));
+      }
+      if (node.type === 'Grid') fields.push(h('div', { class: 'muted', style: { fontSize: '12px', margin: '4px 0 8px' } }, 'On web: cards fill the screen left to right, two per row (1st left, 2nd right, 3rd left …). A full-width card takes a whole row. Use ↑ ↓ to reorder, or select a card and use "Move to right/left column". Phones show one column in this order.'));
+      // A widget inside a Grid side: move it to the other side of the same row.
+      const gp = parent && parentPath(B.sel) !== 'root' ? parentPath(parentPath(B.sel)) : null;
+      const grid = gp !== null && parent.type === 'Column' ? nodeAt(B.json.root, gp) : null;
+      if (grid && grid.type === 'Grid') {
+        const ci = Number(parentPath(B.sel).split('.').pop()), sides = gridSides(grid), side = sides[ci];
+        const otherIdx = side === 'left' ? ci + 1 : side === 'right' ? ci - 1 : -1;
+        const target = otherIdx >= 0 && sides[otherIdx] === (side === 'left' ? 'right' : 'left') ? grid.children[otherIdx] : null;
+        const moveTo = () => {
+          let dest = target;
+          if (!dest) { dest = sideColumn(); grid.children.splice(side === 'left' ? ci + 1 : ci, 0, dest); }
+          const i = Number(B.sel.split('.').pop());
+          const [moved] = parent.children.splice(i, 1);
+          dest.children = dest.children || [];
+          dest.children.push(moved);
+          const di = grid.children.indexOf(dest);
+          B.sel = `${gp}.${di}.${dest.children.length - 1}`; changed();
+        };
+        if (side === 'left' || side === 'right') fields.push(h('div', { class: 'row', style: { margin: '6px 0 10px' } }, h('span', { class: 'muted', style: { fontSize: '12px' } }, `On web: ${side} side.`),
+          h('button', { class: 'btn sm', onclick: moveTo }, side === 'left' ? 'Move to right side →' : '← Move to left side')));
+      }
     }
     insp.replaceChildren(
       h('div', { class: 'row' }, h('b', {}, node ? node.type : ''), h('span', { class: 'sp' }), h('button', { class: 'btn sm', onclick: () => move(-1) }, '↑'), h('button', { class: 'btn sm', onclick: () => move(1) }, '↓'), h('button', { class: 'btn sm', onclick: dup }, 'Duplicate'), h('button', { class: 'btn sm dan', onclick: remove }, 'Delete')),
@@ -248,28 +301,237 @@ async function screenBuilder(id) {
 }
 
 // ---------------- journeys ----------------
+// A journey (CONTRACT-OBDX §5) runs in the app: screen steps from here, task steps are the app's own code against
+// OBDX. The editor edits the steps as a form (or as JSON); the walk-through plays the draft journey with the draft
+// screens and sample data, and lets the designer pick each task's outcome (success / error / OTP challenge).
+// replaceChildren() would turn a null into the text 'null'.
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false));
+const EDGES = [['next', 'next'], ['onSuccess', 'ok'], ['onError', 'error'], ['onChallenge', 'OTP']];
 async function journeysView(selId) {
-  const list = await api('/journeys');
+  const [list, screensL, tasks, customers] = await Promise.all([api('/journeys'), api('/screens'), api('/tasks'), api('/customers')]);
   const id = selId || (list[0] && list[0].id);
   const item = id ? await api('/journeys/' + id) : null;
-  let json = item && item.draft;
-  const flow = h('div', {}), errBox = h('div', {});
-  const drawFlow = () => {
-    if (!json || !json.steps) return flow.replaceChildren();
-    const order = []; const seen = new Set(); const walk = (n) => { if (!n || seen.has(n) || !json.steps[n]) return; seen.add(n); order.push(n); const s = json.steps[n]; walk(s.next); walk(s.onSuccess); walk(s.onError); };
-    walk(json.start); Object.keys(json.steps).forEach(walk);
-    flow.replaceChildren(h('div', { class: 'steps' }, order.map((n, i) => { const s = json.steps[n]; return [i ? h('span', { class: 'arrow' }, '→') : null, h('div', { class: 'step' + (s.task ? ' task' : '') + (s.terminal ? ' term' : '') }, h('div', { class: 'n' }, n, n === json.start ? ' ▶' : ''), h('div', { class: 't' }, s.screen ? `screen: ${s.screen}` : `task: ${s.task}`), s.next ? h('div', { class: 't' }, `next → ${s.next}`) : null, s.onSuccess ? h('div', { class: 't' }, `ok → ${s.onSuccess} · error → ${s.onError}`) : null, s.screen ? h('a', { href: '#', class: 't', onclick: (e) => { e.preventDefault(); go('screen', s.screen); } }, 'edit screen') : null)]; })));
-  };
-  const ta = h('textarea', { rows: 22 }, json ? JSON.stringify(json, null, 2) : '');
-  ta.addEventListener('input', () => { try { json = JSON.parse(ta.value); ta.style.borderColor = ''; drawFlow(); } catch { ta.style.borderColor = '#f04438'; } });
-  drawFlow();
-  const nid = h('input', { placeholder: 'new_journey_id' });
-  return h('div', {}, h('h1', {}, 'Journeys'), h('p', { class: 'sub' }, 'A journey is a state machine of screen steps and server task steps. Money-movement tasks run on the server, which keeps the authoritative state.'),
-    h('div', { class: 'row', style: { marginBottom: '10px' } }, list.map(j => h('button', { class: 'btn' + (j.id === id ? ' pri' : ''), onclick: () => go('journeys', j.id) }, j.id, j.hasDraftChanges ? ' •' : '')), h('span', { class: 'sp' }),
-      has('designer', 'admin') ? [nid, h('button', { class: 'btn', onclick: async () => { const nj = nid.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'); if (!nj) return; await api('/journeys/' + nj, { method: 'PUT', body: { json: { id: nj, title: nj, start: 'start', steps: { start: { screen: 'home', terminal: true } } } } }); go('journeys', nj); } }, 'New journey')] : null),
-    item ? h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', {}, item.id), item.liveVersion ? tag('live v' + item.liveVersion, 'ok') : tag('not live', 'warn'), item.hasDraftChanges ? tag('unreleased changes', 'warn') : null),
-      h('h2', {}, 'Storyboard'), flow, h('h2', {}, 'Definition'), ta, errBox,
-      has('designer', 'admin') ? h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn pri', onclick: async () => { try { const r = await api('/journeys/' + id, { method: 'PUT', body: { json } }); errBox.replaceChildren(r.warnings.length ? h('div', { class: 'err' }, r.warnings.join(' · ')) : ''); toast('Journey draft saved'); } catch (e) { toast(e.message); } } }, 'Save draft')) : null) : null);
+  const canEdit = has('designer', 'admin');
+  const J = { json: item && item.draft, sel: null, dirty: false, warnings: [] };
+  const screenIds = screensL.map(s => s.id);
+
+  const header = h('div', {}), flow = h('div', {}), editor = h('div', {}), jsonBox = h('div', {}), errBox = h('div', {});
+  const walk = h('div', { class: 'card wpanel' });
+
+  // ---- validation (the same checks as at publish), while editing
+  let vt;
+  const validate = () => { clearTimeout(vt); vt = setTimeout(async () => {
+    try { const r = await api('/validate', { method: 'POST', body: { kind: 'journey', json: J.json } }); J.warnings = r.errors || []; } catch (e) { J.warnings = [e.message]; }
+    fill(errBox, J.warnings.length ? h('div', { class: 'err' }, h('b', {}, 'Validation: '), J.warnings.join(' · ')) : h('div', { class: 'muted', style: { fontSize: '12px', margin: '6px 0' } }, '✓ Passes the publish checks'));
+  }, 300); };
+  function changed({ text = true } = {}) { J.dirty = true; drawHeader(); drawFlow(); drawEditor(); if (text) drawJson(); validate(); }
+
+  async function save() {
+    try { const r = await api('/journeys/' + id, { method: 'PUT', body: { json: J.json } }); J.warnings = r.warnings || []; J.dirty = false; drawHeader(); validate(); toast(J.warnings.length ? 'Saved with warnings' : 'Journey draft saved. Submit a release to publish.'); }
+    catch (e) { toast(e.message); }
+  }
+  function drawHeader() {
+    fill(header, h('div', { class: 'row' }, h('b', { style: { fontSize: '15px' } }, id),
+      item.liveVersion ? tag('live v' + item.liveVersion, 'ok') : tag('not live', 'warn'),
+      item.hasDraftChanges ? tag('unreleased changes', 'warn') : null, J.dirty ? tag('unsaved', 'warn') : null, h('span', { class: 'sp' }),
+      h('label', { class: 'row muted' }, 'Title', h('input', { style: { width: '200px' }, value: J.json.title || '', disabled: !canEdit, oninput: (e) => { J.json.title = e.target.value; J.dirty = true; drawJson(); } })),
+      canEdit && !item.latestVersion ? h('button', { class: 'btn dan', onclick: async () => { if (await deleteDraft('journey', id)) go('journeys'); } }, 'Delete journey') : null,
+      canEdit && item.hasDraftChanges && (item.liveVersion || item.latestVersion) ? h('button', { class: 'btn dan', onclick: async () => { if (await discardDraft('journey', id)) go('journeys', id); } }, 'Discard changes') : null,
+      canEdit ? h('button', { class: 'btn pri', onclick: save }, 'Save draft') : null));
+  }
+
+  // ---- storyboard: steps in flow order, with every outgoing edge
+  function order() {
+    const out = [], seen = new Set(), steps = J.json.steps || {};
+    const visit = (n) => { if (!n || seen.has(n) || !steps[n]) return; seen.add(n); out.push(n); EDGES.forEach(([k]) => visit(steps[n][k])); };
+    visit(J.json.start); Object.keys(steps).forEach(visit);
+    return out;
+  }
+  function drawFlow() {
+    const steps = J.json.steps || {};
+    fill(flow, h('div', { class: 'steps' }, order().map(n => {
+      const s = steps[n];
+      const on = W.step === n ? ' live' : '';
+      return h('div', { class: 'step' + (s.task ? ' task' : '') + (s.terminal ? ' term' : '') + (J.sel === n ? ' on' : '') + on, onclick: () => { J.sel = n; drawFlow(); drawEditor(); } },
+        h('div', { class: 'n' }, n, n === J.json.start ? ' ▶' : '', s.terminal ? ' ■' : ''),
+        h('div', { class: 't' }, s.screen ? `screen · ${s.screen}` : `task · ${s.task}`),
+        EDGES.filter(([k]) => s[k]).map(([k, l]) => h('div', { class: 't e' }, `${l} → ${s[k]}`)));
+    })), h('p', { class: 'muted', style: { fontSize: '11.5px', margin: '6px 0 0' } }, '▶ start · ■ terminal · dashed = task (runs in the app, against OBDX) · click a step to edit it'));
+  }
+
+  // ---- step editor (form)
+  const sel = (value, options, onchange, { blank = '—', disabled = !canEdit } = {}) =>
+    h('select', { disabled, onchange: (e) => onchange(e.target.value || undefined) }, h('option', { value: '' }, blank), options.map(o => h('option', { value: o, selected: o === value }, o)));
+  function renameStep(from, to) {
+    const steps = J.json.steps; if (!to || to === from || steps[to]) return toast(steps[to] ? `A step "${to}" already exists` : 'Enter a name');
+    const next = {}; for (const [k, v] of Object.entries(steps)) next[k === from ? to : k] = v;
+    for (const s of Object.values(next)) EDGES.forEach(([k]) => { if (s[k] === from) s[k] = to; });
+    J.json.steps = next; if (J.json.start === from) J.json.start = to; J.sel = to; changed();
+  }
+  function drawEditor() {
+    const steps = J.json.steps || {}, names = Object.keys(steps);
+    const n = J.sel, s = n && steps[n];
+    const add = h('input', { placeholder: 'new_step', style: { width: '140px' } });
+    const addBar = canEdit ? h('div', { class: 'row', style: { marginTop: '10px' } }, add,
+      h('button', { class: 'btn sm', onclick: () => { const k = add.value.trim().replace(/[^a-z0-9_]/gi, '_').toLowerCase(); if (!k || steps[k]) return toast(k ? 'That step exists' : 'Enter a name'); steps[k] = { screen: screenIds[0], terminal: true }; J.json.steps = steps; J.sel = k; changed(); } }, '+ Screen step'),
+      h('button', { class: 'btn sm', onclick: () => { const k = add.value.trim().replace(/[^a-z0-9_]/gi, '_').toLowerCase(); if (!k || steps[k]) return toast(k ? 'That step exists' : 'Enter a name'); steps[k] = { task: Object.keys(tasks)[0], onSuccess: names[0], onError: names[0] }; J.json.steps = steps; J.sel = k; changed(); } }, '+ Task step')) : null;
+    if (!s) return fill(editor, h('p', { class: 'muted' }, 'Select a step in the storyboard to edit it.'), addBar);
+    const name = h('input', { value: n, disabled: !canEdit, style: { width: '160px' } });
+    const isTask = !!s.task;
+    const set = (k, v) => { if (v === undefined || v === false) delete s[k]; else s[k] = v; changed(); };
+    const info = isTask && tasks[s.task];
+    fill(editor, 
+      h('div', { class: 'row' }, h('b', {}, 'Step'), name, canEdit ? h('button', { class: 'btn sm', onclick: () => renameStep(n, name.value.trim().replace(/[^a-z0-9_]/gi, '_').toLowerCase()) }, 'Rename') : null, h('span', { class: 'sp' }),
+        n === J.json.start ? tag('start step', 'ok') : canEdit ? h('button', { class: 'btn sm', onclick: () => { J.json.start = n; changed(); } }, 'Make start') : null,
+        canEdit ? h('button', { class: 'btn sm dan', onclick: () => { delete steps[n]; for (const x of Object.values(steps)) EDGES.forEach(([k]) => { if (x[k] === n) delete x[k]; }); J.sel = null; changed(); } }, 'Delete') : null),
+      h('div', { class: 'grid g2', style: { marginTop: '10px' } },
+        h('label', { class: 'f' }, 'Kind', sel(isTask ? 'task' : 'screen', ['screen', 'task'], (v) => {
+          if (v === 'task' && !isTask) { J.json.steps[n] = { task: Object.keys(tasks)[0], onSuccess: s.next || names[0], onError: names[0] }; changed(); }
+          if (v === 'screen' && isTask) { J.json.steps[n] = { screen: screenIds[0], next: s.onSuccess }; changed(); }
+        }, { blank: undefined })),
+        isTask
+          ? h('label', { class: 'f' }, 'Task (runs in the app)', sel(s.task, Object.keys(tasks), (v) => set('task', v)))
+          : h('label', { class: 'f' }, 'Screen', h('div', { class: 'row' }, sel(s.screen, screenIds, (v) => set('screen', v)), s.screen ? h('button', { class: 'btn sm', onclick: () => go('screen', s.screen) }, 'Edit') : null))),
+      info ? h('div', { class: 'muted', style: { fontSize: '12px', marginBottom: '8px' } }, info.description, h('br'), h('b', {}, 'Reads: '), info.reads.join(', '), ' · ', h('b', {}, 'Gives state: '), info.gives.join(', ')) : null,
+      isTask
+        ? h('div', { class: 'grid g3' },
+            h('label', { class: 'f' }, 'On success →', sel(s.onSuccess, names, (v) => set('onSuccess', v))),
+            h('label', { class: 'f' }, 'On error →', sel(s.onError, names, (v) => set('onError', v))),
+            h('label', { class: 'f' }, 'On OTP challenge →', sel(s.onChallenge, names.filter(k => steps[k].screen), (v) => set('onChallenge', v), { blank: '(same as error)' })))
+        : h('div', { class: 'grid g2' },
+            h('label', { class: 'f' }, 'Next →', sel(s.next, names, (v) => set('next', v), { disabled: !canEdit || !!s.terminal })),
+            h('label', { class: 'row', style: { fontSize: '12px', marginTop: '18px' } }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: !!s.terminal, disabled: !canEdit, onchange: (e) => { if (e.target.checked) delete s.next; set('terminal', e.target.checked || undefined); } }), 'Terminal (ends the journey; its screen offers "finish")')),
+      addBar);
+  }
+
+  // ---- JSON (advanced), kept in step with the form
+  const ta = h('textarea', { rows: 16, disabled: !canEdit });
+  ta.addEventListener('input', () => { try { J.json = JSON.parse(ta.value); ta.style.borderColor = ''; if (J.sel && !(J.json.steps || {})[J.sel]) J.sel = null; changed({ text: false }); } catch { ta.style.borderColor = '#f04438'; } });
+  const drawJson = () => { if (document.activeElement !== ta) ta.value = JSON.stringify(J.json, null, 2); };
+  jsonBox.append(h('details', {}, h('summary', { class: 'muted', style: { cursor: 'pointer', margin: '10px 0 6px' } }, 'Definition (JSON)'), ta));
+
+  // ---- walk-through: the draft journey on the draft screens, with sample data and chosen task outcomes
+  const W = { step: null, history: [], state: {}, args: { id: 'l1' }, trail: [], ended: null, customer: customers[0] && customers[0].id, preview: null, banner: null };
+  const fp = S.flutter ? flutterPreview({ onAction: (a, st) => { if (st) Object.assign(W.state, st); onAction(a); } }) : null;
+  const phone = h('div', { class: 'phone' }), side = h('div', {});
+  function onAction(a) {
+    const s = W.step && J.json.steps[W.step];
+    switch (a.type) {
+      case 'next': return s && s.next ? goTo(s.next) : toast('This step has no "next"');
+      case 'back': return back();
+      case 'finish': case 'cancelJourney': return end(a.type === 'finish' && s && s.terminal ? `finished on "${W.step}"` : `abandoned on "${W.step}"`);
+      case 'setState': { const v = a.value; W.state[a.key] = typeof v === 'string' ? interpolate(v) : v; return showScreen(); }
+      default: toast(`In the app: ${a.type} ${a.screen || a.route || a.journey || ''}`);
+    }
+  }
+  const interpolate = (t) => { const m = /^\{\{\s*([^}|]+?)\s*\}\}$/.exec(t); if (!m) return t; return m[1].split('.').reduce((o, k) => (o == null ? undefined : o[k]), { ...(W.preview && W.preview.data), state: W.state, args: W.args }) ?? t; };
+  function start() { W.state = {}; W.history = []; W.trail = []; W.ended = null; W.banner = null; goTo(J.json.start); }
+  function end(why) { W.ended = why; W.step = null; drawWalk(); drawFlow(); }
+  function back() { if (W.history.length < 2) return end(`abandoned on "${W.step}"`); W.history.pop(); W.step = W.history[W.history.length - 1]; W.banner = null; W.trail.push(`← ${W.step}`); showScreen(); }
+  function goTo(name, message) {
+    const s = (J.json.steps || {})[name];
+    if (!s) { toast(`Step "${name}" does not exist`); return; }
+    W.step = name; W.trail.push(name); W.banner = message || null;
+    if (s.task) { drawWalk(); drawFlow(); return; }
+    if (W.history[W.history.length - 1] !== name) W.history.push(name);
+    showScreen();
+  }
+  function runOutcome(kind, data, message) {
+    const s = J.json.steps[W.step];
+    delete W.state.errorMessage;
+    Object.assign(W.state, data || {});
+    if (kind === 'error') W.state.errorMessage = message || '';
+    const target = kind === 'success' ? s.onSuccess : kind === 'challenge' ? (s.onChallenge || s.onError) : s.onError;
+    W.trail.push(`  ${s.task}: ${kind}`);
+    if (!target) return toast(`No ${kind} target`);
+    if (target === W.history[W.history.length - 1]) W.history.pop();
+    goTo(target, kind === 'success' ? null : message);
+  }
+  async function showScreen() {
+    const s = J.json.steps[W.step];
+    try { W.preview = await api('/preview', { method: 'POST', body: { screenId: s.screen, customerId: W.customer, args: W.args } }); }
+    catch (e) { W.preview = null; toast(e.message); }
+    drawWalk(); drawFlow();
+  }
+  function drawPhone() {
+    if (!W.step || !J.json.steps[W.step] || J.json.steps[W.step].task || !W.preview) {
+      const msg = W.ended ? `Journey ended: ${W.ended}.` : W.step ? 'Task step: choose its outcome →' : 'Press "Start" to walk through the journey.';
+      return fill(phone, h('div', { class: 'scr', style: { background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px', textAlign: 'center', color: '#667085' } }, msg));
+    }
+    const screen = W.preview.screen;
+    if (fp) {
+      if (!phone.contains(fp.frame)) fill(phone, h('div', { class: 'scr' }, fp.frame));
+      fp.send({ screen, data: W.preview.data, theme: W.preview.theme, state: { ...W.state }, design: false });
+      return;
+    }
+    const scr = h('div', { class: 'scr dx-root' }); DXP.applyTheme(scr, W.preview.theme);
+    const env = { state: W.state, setState: (k, v) => { W.state[k] = v; drawState(); }, rerender: () => drawPhone(), act: (a) => onAction(a) };
+    scr.append(h('div', { style: { padding: '14px 16px 6px', fontWeight: 600 } }, screen.title || ''), DXP.renderNode(screen.root, { ...W.preview.data, state: W.state, args: W.args, theme: W.preview.theme }, env));
+    fill(phone, scr);
+  }
+  const stateTa = h('textarea', { rows: 7 });
+  stateTa.addEventListener('change', () => { try { W.state = JSON.parse(stateTa.value || '{}'); stateTa.style.borderColor = ''; drawPhone(); } catch { stateTa.style.borderColor = '#f04438'; } });
+  const drawState = () => { if (document.activeElement !== stateTa) stateTa.value = JSON.stringify(W.state, null, 1); };
+  function drawWalk() {
+    const s = W.step && J.json.steps[W.step];
+    const argsIn = h('input', { value: JSON.stringify(W.args), class: 'mono', style: { width: '120px' }, onchange: (e) => { try { W.args = JSON.parse(e.target.value); } catch { toast('args must be JSON'); } } });
+    let taskPanel = null;
+    if (s && s.task) {
+      const cat = tasks[s.task] || { outcomes: { success: { data: {} }, error: { message: 'Something went wrong.' } } };
+      const outcomes = Object.entries(cat.outcomes);
+      if (s.onChallenge && !cat.outcomes.challenge) outcomes.push(['challenge', { data: {} }]);
+      taskPanel = h('div', { class: 'tpanel' }, h('div', {}, h('b', {}, `Task · ${s.task}`)), h('div', { class: 'muted', style: { fontSize: '12px', margin: '4px 0 8px' } }, (cat.title || '') + '. In the app this calls OBDX; here, pick what it answers.'),
+        outcomes.map(([kind, o]) => {
+          const dataTa = h('textarea', { rows: 3, class: 'mono' }, JSON.stringify(o.data || {}, null, 0));
+          const msg = h('input', { value: o.message || '', placeholder: 'message shown to the customer' });
+          const target = kind === 'success' ? s.onSuccess : kind === 'challenge' ? (s.onChallenge || s.onError) : s.onError;
+          return h('div', { class: 'outcome ' + kind },
+            h('div', { class: 'row' }, h('b', {}, { success: 'Success', error: 'Error', challenge: 'OTP challenge' }[kind] || kind), h('span', { class: 'muted' }, `→ ${target || '(none)'}`), h('span', { class: 'sp' }),
+              h('button', { class: 'btn sm ' + (kind === 'success' ? 'pri' : ''), onclick: () => { let d; try { d = JSON.parse(dataTa.value || '{}'); } catch { return toast('Data must be JSON'); } runOutcome(kind, d, msg.value); } }, 'Answer')),
+            kind === 'success' ? null : msg, h('label', { class: 'f', style: { marginTop: '4px' } }, 'gives state', dataTa));
+        }));
+    }
+    fill(side, 
+      h('div', { class: 'row' }, h('button', { class: 'btn pri sm', onclick: start }, W.step || W.ended ? 'Restart' : 'Start'),
+        h('button', { class: 'btn sm', disabled: !s || !!s.task, onclick: back }, '‹ Back'),
+        h('button', { class: 'btn sm', disabled: !s || !!s.task || !s.next, onclick: () => goTo(s.next) }, 'Next ›'),
+        h('span', { class: 'sp' }), h('span', { class: 'muted' }, 'args'), argsIn),
+      h('label', { class: 'row muted', style: { marginTop: '6px', fontSize: '12px' } }, 'Sample customer', h('select', { onchange: (e) => { W.customer = e.target.value; if (s && s.screen) showScreen(); } }, customers.map(c => h('option', { value: c.id, selected: c.id === W.customer }, `${c.name} (${c.segment})`)))),
+      W.banner ? h('div', { class: 'err' }, W.banner) : null,
+      taskPanel,
+      h('label', { class: 'f', style: { marginTop: '8px' } }, 'state (what the customer entered + what tasks gave; edit to try other values)', stateTa),
+      h('div', { class: 'muted mono trail' }, W.trail.length ? W.trail.join('\n') : 'No steps yet'));
+    drawState(); drawPhone();
+  }
+  walk.append(h('h2', { style: { marginTop: 0 } }, 'Walk through'), h('p', { class: 'muted', style: { fontSize: '12px', marginTop: '-4px' } }, 'Plays this draft journey on the draft screens with sample data. Buttons on the screens work: next, back, finish. Task steps stop here so you can choose what OBDX answers.'),
+    h('div', { class: 'wgrid' }, phone, side));
+
+  const nid = h('input', { placeholder: 'new_journey_id', style: { width: '180px' } });
+  const page = h('div', {}, h('h1', {}, 'Journeys'),
+    h('p', { class: 'sub' }, 'A journey is a flow of screen steps and task steps. It runs in the app: screens come from here, tasks are the app\'s own code against OBDX (the platform never sees the customer\'s data). A payment (submit) task can only be reached through its validate task; a review screen is optional.'),
+    h('div', { class: 'row', style: { marginBottom: '10px', flexWrap: 'wrap' } }, list.map(j => h('button', { class: 'btn' + (j.id === id ? ' pri' : ''), onclick: () => go('journeys', j.id) }, j.id, j.hasDraftChanges ? ' •' : '')), h('span', { class: 'sp' }),
+      canEdit ? [nid, h('button', { class: 'btn', onclick: async () => {
+        const nj = nid.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'); if (!nj) return;
+        const first = screenIds.includes('home') ? 'home' : screenIds[0];
+        await api('/journeys/' + nj, { method: 'PUT', body: { json: { id: nj, title: nj, start: 'start', steps: { start: { screen: first, terminal: true } } } } }); go('journeys', nj);
+      } }, 'New journey')] : null));
+  if (!item) return h('div', {}, page, h('p', { class: 'muted' }, 'No journeys yet.'));
+  J.json.steps = J.json.steps || {};
+  // Released versions: load any of them into the draft (this journey only), then release it as usual.
+  const versionsBox = (item.versions || []).length ? h('details', { style: { margin: '8px 0 0' } },
+    h('summary', { class: 'muted', style: { cursor: 'pointer' } }, `Released versions (${item.versions.length})`),
+    h('table', {}, [...item.versions].reverse().map(v => h('tr', {},
+      h('td', {}, h('b', {}, 'v' + v.version), v.version === item.liveVersion ? [' ', tag('live', 'ok')] : null),
+      h('td', { class: 'muted' }, `release ${v.releaseNo}${v.note ? ' · ' + v.note : ''}`),
+      h('td', { class: 'muted' }, v.publishedAt ? new Date(v.publishedAt).toLocaleString() : ''),
+      h('td', {}, canEdit ? h('button', { class: 'btn sm', onclick: async () => {
+        if (J.dirty && !confirm('You have unsaved edits. Load v' + v.version + ' anyway?')) return;
+        try { const r = await api(`/journeys/${id}/restore`, { method: 'POST', body: { version: v.version } }); toast(`v${v.version} loaded into the draft. Submit a release to make it live.${r.warnings.length ? ' (It has validation warnings.)' : ''}`); go('journeys', id); }
+        catch (e) { toast(e.message); }
+      } }, 'Load into draft') : null))))) : null;
+  page.append(h('div', { class: 'card', style: { marginBottom: '12px' } }, header, versionsBox, h('h2', {}, 'Storyboard'), flow, errBox, h('h2', {}, 'Step'), editor, jsonBox), walk);
+  drawHeader(); drawFlow(); drawEditor(); drawJson(); validate(); drawWalk();
+  return page;
 }
 
 // ---------------- themes ----------------
@@ -331,6 +593,20 @@ async function widgetsView() {
     has('admin') ? h('div', { class: 'card', style: { marginTop: '12px' } }, h('h2', { style: { marginTop: 0 } }, 'Register a widget manifest'), ta, h('button', { class: 'btn pri', style: { marginTop: '8px' }, onclick: async () => { try { await api('/widgets', { method: 'POST', body: JSON.parse(ta.value) }); S.widgets = await api('/widgets'); toast('Widget registered'); go('widgets'); } catch (e) { toast(e.message); } } }, 'Register')) : null);
 }
 
+// Discard draft changes: the draft goes back to the last released version (nothing live changes).
+const PLURAL = { screen: 'screens', journey: 'journeys', theme: 'themes', assignments: 'assignments' };
+async function discardDraft(kind, id) {
+  if (!confirm(`Discard the unreleased changes to ${kind} "${id}"? It goes back to its last released version. This cannot be undone.`)) return false;
+  try { await api(`/${PLURAL[kind]}/${id}/discard`, { method: 'POST' }); toast('Draft changes discarded'); return true; }
+  catch (e) { toast(e.message); return false; }
+}
+
+async function deleteDraft(kind, id) {
+  if (!confirm(`Delete ${kind} "${id}"? It has never been released. This cannot be undone.`)) return false;
+  try { await api(`/${PLURAL[kind]}/${id}`, { method: 'DELETE' }); toast(`${kind} "${id}" deleted`); return true; }
+  catch (e) { toast(e.message); return false; }
+}
+
 // ---------------- releases ----------------
 async function releasesView() {
   const [changes, rels] = await Promise.all([api('/changes'), api('/releases')]);
@@ -339,7 +615,9 @@ async function releasesView() {
   const pending = rels.find(r => r.status === 'PENDING');
   return h('div', {}, h('h1', {}, 'Releases'), h('p', { class: 'sub' }, 'Maker submits draft changes; a different checker approves. Approval publishes atomically, bumps the config version and signals every connected app.'),
     h('div', { class: 'grid g2' },
-      h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, 'Unreleased draft changes'), changes.length ? h('table', {}, changes.map(c => h('tr', {}, h('td', {}, tag(c.kind, 'grey')), h('td', {}, h('b', {}, c.id)), h('td', { class: 'muted' }, 'by ' + c.by)))) : h('p', { class: 'muted' }, 'Nothing to release.'),
+      h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, 'Unreleased draft changes'), changes.length ? h('table', {}, changes.map(c => h('tr', {}, h('td', {}, tag(c.kind, 'grey')), h('td', {}, h('b', {}, c.id)), h('td', { class: 'muted' }, 'by ' + c.by), h('td', {}, has('designer', 'admin') && !pending ? (c.released === false
+          ? h('button', { class: 'btn sm dan', onclick: async () => { if (await deleteDraft(c.kind, c.id)) go('releases'); } }, 'Delete')
+          : h('button', { class: 'btn sm dan', onclick: async () => { if (await discardDraft(c.kind, c.id)) go('releases'); } }, 'Discard')) : null)))) : h('p', { class: 'muted' }, 'Nothing to release.'),
         has('maker', 'admin') && changes.length && !pending ? h('div', {}, h('label', { class: 'f', style: { marginTop: '10px' } }, 'Release note', note), errBox, h('button', { class: 'btn pri', onclick: async () => { try { const r = await api('/releases', { method: 'POST', body: { note: note.value } }); toast(`Release ${r.no} submitted for approval`); go('releases'); } catch (e) { errBox.replaceChildren(h('div', { class: 'err' }, e.message, e.details ? h('ul', {}, e.details.map(d => h('li', {}, d))) : null)); } } }, 'Submit for approval')) : null,
         pending ? h('p', { class: 'muted' }, `Release ${pending.no} is awaiting approval.`) : null),
       h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, 'Awaiting approval'), pending ? h('div', {}, h('p', {}, h('b', {}, `Release ${pending.no}`), ` by ${pending.submittedBy} · ${fmt(pending.submittedAt)}`), h('p', { class: 'muted' }, pending.note || '(no note)'), h('ul', {}, pending.changes.map(c => h('li', {}, `${c.kind}: ${c.id}`))),
